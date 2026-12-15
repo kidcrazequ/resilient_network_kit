@@ -6,7 +6,7 @@
 
 An **offline-first, weak-network resilient networking SDK** for Flutter applications operating in harsh field environments (energy storage stations, wind farms, industrial plants, underground sites, and edge-cloud deployments).
 
-面向工业、风电、储能场站及户外弱网环境的 **Flutter 弱网与离线优先独立 SDK**，一站式封装弱网传输、L0~L3 网络感知、QoS 车道调度、Zstd 字典压缩、双通道可靠消息、持久化 Outbox 同步、分片断点续传、端-边-云双活路由与 SQLCipher 本地加密。
+面向工业、风电、储能场站及户外弱网环境的 **Flutter 弱网与离线优先独立 SDK**，一站式封装弱网传输、L0–L3 网络感知、QoS 车道调度、Zstd 字典压缩、双通道可靠消息、持久化 Outbox 同步、分片断点续传、端-边-云双活路由与 SQLCipher 本地加密。
 
 ---
 
@@ -43,7 +43,7 @@ Or manually:
 
 ```yaml
 dependencies:
-  resilient_network_kit: ^0.1.0
+  resilient_network_kit: ^0.1.1
 ```
 
 ---
@@ -98,12 +98,17 @@ See the full runnable example in [`example/lib/main.dart`](https://github.com/ki
 ## 中文核心特性速览
 
 - **传输层**：原生 HTTP/3 QUIC（Android Cronet / iOS & macOS NSURLSession）+ 业务与上传双连接池隔离 + HttpDNS + Happy Eyeballs v2 + 端-边-云双活路由。
-- **弱网感知与调度**：L0~L3 四态滞回防抖感知大脑 + P0~P3 优先级 QoS 车道调度（弱网自动暂停大图保护文字与控制指令）+ 全链路遥测。
+- **弱网感知与调度**：L0–L3 四态滞回防抖感知大脑 + P0–P3 优先级 QoS 车道调度（弱网自动暂停大图保护文字与控制指令）+ 全链路遥测。
 - **协议与字典压缩**：8 字节 `BinaryFrame` + Protobuf Wire 编解码 + 内置 32 KB Zstd 静态字典（自动兼容 Gzip 降级）。
 - **可靠消息与离线同步**：WS + HTTP/3 双通道可靠消息引擎 + 持久化 Outbox 拓扑冲刷 + 字段级三方冲突合并 + 动态分片断点续传。
 - **安全与本地治理**：SingleFlight 401 令牌续期 + 7 天离线宽限会话 + SQLCipher AES-256 本地加密 + LRU/TTL 存储配额治理。
 
 ---
+
+## Author & Maintainer
+
+- **Author**: kian ([@kidcrazequ](https://github.com/kidcrazequ))
+- **GitHub**: [github.com/kidcrazequ](https://github.com/kidcrazequ)
 
 ## Contributing & Issues
 

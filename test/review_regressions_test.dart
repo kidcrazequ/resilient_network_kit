@@ -58,7 +58,8 @@ void main() {
         );
       }
       expect(quality.current.tier, NetworkTier.l1ExtremeWeak);
-      expect(scheduler.isAllowedInCurrentTier(RequestPriority.p2Media), isFalse);
+      expect(
+          scheduler.isAllowedInCurrentTier(RequestPriority.p2Media), isFalse);
 
       for (var i = 0; i < 60; i++) {
         quality.recordSample(success: true, rttMs: 15);
@@ -142,7 +143,8 @@ void main() {
       await Future.wait([...mediaTasks, p0]);
     });
 
-    test('R10 & R02：即时发消息与 Outbox 轮询共享同一在途帧；边缘暂存标为 edgeBuffered 而非 sentAck', () async {
+    test('R10 & R02：即时发消息与 Outbox 轮询共享同一在途帧；边缘暂存标为 edgeBuffered 而非 sentAck',
+        () async {
       final db = await FieldAppDatabase.openInMemory();
       final ws = _ControlledWs();
       final quality = NetworkQualityEngine();
@@ -191,7 +193,8 @@ void main() {
         await db.close();
       });
 
-      await engine.sendMessage(convId: 'conv:s:ops', senderId: 'op', content: 'once');
+      await engine.sendMessage(
+          convId: 'conv:s:ops', senderId: 'op', content: 'once');
       final first = await ws.firstSend.future;
       final poll = worker.drainOnce();
       await Future<void>.delayed(const Duration(milliseconds: 50));

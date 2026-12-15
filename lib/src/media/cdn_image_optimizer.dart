@@ -19,7 +19,8 @@ class CdnImageUrlOptimizer {
 
     final processParam = switch (tier) {
       NetworkTier.l0Offline => 'image/resize,w_180/quality,q_35/format,webp',
-      NetworkTier.l1ExtremeWeak => 'image/resize,w_180/quality,q_40/format,webp',
+      NetworkTier.l1ExtremeWeak =>
+        'image/resize,w_180/quality,q_40/format,webp',
       NetworkTier.l2Weak => 'image/resize,w_480/quality,q_55/format,webp',
       NetworkTier.l3Good => 'image/resize,w_1280/quality,q_80/format,webp',
     };

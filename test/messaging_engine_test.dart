@@ -6,7 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:resilient_network_kit/resilient_network_kit.dart';
 
 class _FakeSocketTransport implements MessageSocketTransport {
-  final StreamController<Uint8List> controller = StreamController<Uint8List>.broadcast();
+  final StreamController<Uint8List> controller =
+      StreamController<Uint8List>.broadcast();
   bool connected = true;
   bool blackhole = false;
   final List<BinaryFrame> sentFrames = [];
@@ -42,7 +43,10 @@ void main() {
       String? zombieReason;
 
       final hb = AdaptiveHeartbeatController(
-        intervalLadder: const [Duration(milliseconds: 50), Duration(milliseconds: 100)],
+        intervalLadder: const [
+          Duration(milliseconds: 50),
+          Duration(milliseconds: 100)
+        ],
         fastProbeTimeout: const Duration(milliseconds: 40),
         maxMissedProbes: 2,
         onSendPing: (_) async => pings++,
@@ -56,7 +60,8 @@ void main() {
       hb.stop();
     });
 
-    test('双通道应急降级：长连遭遇黑洞 2.5s 无 ACK 时自动无缝切 HTTP/3 短连必达，且同一 client_msg_id 幂等', () async {
+    test('双通道应急降级：长连遭遇黑洞 2.5s 无 ACK 时自动无缝切 HTTP/3 短连必达，且同一 client_msg_id 幂等',
+        () async {
       final db = await FieldAppDatabase.openInMemory();
       final quality = NetworkQualityEngine();
       final scheduler = NetworkQoSScheduler(quality);

@@ -85,7 +85,11 @@ void main() {
             'turbine_id': 'T1',
             'base_version': 1,
             'changes': [
-              {'field_name': 'gearbox_oil_level', 'old_value': '1', 'new_value': '2'}
+              {
+                'field_name': 'gearbox_oil_level',
+                'old_value': '1',
+                'new_value': '2'
+              }
             ],
           }))),
           dependsOnId: 'm1',
@@ -113,8 +117,8 @@ void main() {
         ownerId: 'op_a',
       );
       expect(remaining.length, 1);
-      final payload =
-          jsonDecode(utf8.decode(remaining.single.payloadBytes)) as Map<String, dynamic>;
+      final payload = jsonDecode(utf8.decode(remaining.single.payloadBytes))
+          as Map<String, dynamic>;
       expect(payload['base_version'], 1);
       expect(payload['rebase_locked'], true);
     });
@@ -216,7 +220,8 @@ void main() {
       final inspAsA = await db.getInspection('ORD-R03');
       expect(inspAsA!.fields['notes'], 'draft-a');
       expect(inspAsA.syncStatus, 'PENDING');
-      expect((await db.getMessagesOnce('conv:WF-GANSU-01:ops_group')).length, 1);
+      expect(
+          (await db.getMessagesOnce('conv:WF-GANSU-01:ops_group')).length, 1);
       expect((await db.getIncompleteMediaTransfers()).length, 1);
     });
 
@@ -249,7 +254,8 @@ void main() {
                 DioException(
                   requestOptions: o,
                   type: DioExceptionType.badResponse,
-                  response: Response<dynamic>(requestOptions: o, statusCode: 401, data: const {}),
+                  response: Response<dynamic>(
+                      requestOptions: o, statusCode: 401, data: const {}),
                 ),
               );
               return;
@@ -311,7 +317,8 @@ void main() {
 
       authed = true;
       await auth.setSession(_session('op_a'));
-      await kit.db.customStatement("UPDATE outbox_mutations SET next_retry_at=0 WHERE id='out-r07'");
+      await kit.db.customStatement(
+          "UPDATE outbox_mutations SET next_retry_at=0 WHERE id='out-r07'");
       await kit.outboxWorker.drainOnce();
       expect(writes, 1);
       expect((await kit.db.getInspection('ORD-R07'))!.syncStatus, 'SYNCED');
@@ -582,8 +589,10 @@ void main() {
       db.setActiveOwnerId('op_a');
 
       // 预置已同步游标=50 与账号 A 的未提交私有工单草稿
-      await db.upsertCursor(scopeKey: 'station:WF-GANSU-01:turbines', lastSeq: 50);
-      await db.upsertCursor(scopeKey: 'station:WF-GANSU-01:inspections', lastSeq: 50);
+      await db.upsertCursor(
+          scopeKey: 'station:WF-GANSU-01:turbines', lastSeq: 50);
+      await db.upsertCursor(
+          scopeKey: 'station:WF-GANSU-01:inspections', lastSeq: 50);
       await db.saveOfflinePackMeta(const OfflinePackMeta(
         stationId: 'WF-GANSU-01',
         packVersion: 50,
@@ -634,7 +643,8 @@ void main() {
         InterceptorsWrapper(
           onRequest: (o, h) {
             if (o.path.contains('/v1/offline-pack/')) {
-              seenSince.add((o.queryParameters['since_version'] as num).toInt());
+              seenSince
+                  .add((o.queryParameters['since_version'] as num).toInt());
               h.resolve(Response<dynamic>(
                 requestOptions: o,
                 statusCode: 200,
@@ -706,7 +716,8 @@ void main() {
       final qe = NetworkQualityEngine();
       final scheduler = NetworkQoSScheduler(qe);
 
-      final packMgr = OfflinePackManager(dio: dio, db: db, scheduler: scheduler, router: router);
+      final packMgr = OfflinePackManager(
+          dio: dio, db: db, scheduler: scheduler, router: router);
       final bootSvc = BootstrapSyncService(
         db: db,
         apiDio: dio,
@@ -725,7 +736,8 @@ void main() {
       expect(seenSince, [0, 0]);
 
       final turbines = await db.watchTurbines('WF-GANSU-01').first;
-      expect(turbines.map((t) => t.turbineId).toSet(), containsAll(['T-MISSED', 'T-MISSED-BOOT']));
+      expect(turbines.map((t) => t.turbineId).toSet(),
+          containsAll(['T-MISSED', 'T-MISSED-BOOT']));
 
       // 私有草稿与待发任务在全量快照重建后仍完整保留
       final insp = await db.getInspection('ORD-DRAFT');

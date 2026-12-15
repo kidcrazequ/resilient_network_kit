@@ -27,7 +27,8 @@ class ActiveRouteState {
   });
 }
 
-typedef EndpointProber = Future<({bool ok, String? stationId, int rttMs})> Function(
+typedef EndpointProber = Future<({bool ok, String? stationId, int rttMs})>
+    Function(
   String baseUrl,
   Duration timeout,
 );
@@ -79,7 +80,9 @@ class EdgeCloudRouter {
   Future<ActiveRouteState> probeAndSelect() async {
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     final edgeBusinessBlocked = nowMs < _edgeBusinessBlockedUntilMs;
-    if (!edgeBusinessBlocked && edgeBaseUrl != null && edgeBaseUrl!.isNotEmpty) {
+    if (!edgeBusinessBlocked &&
+        edgeBaseUrl != null &&
+        edgeBaseUrl!.isNotEmpty) {
       final edgeResult = await _prober(edgeBaseUrl!, edgeProbeTimeout);
       final stationMatches = expectedStationId == null ||
           expectedStationId!.isEmpty ||
@@ -140,7 +143,8 @@ class EdgeCloudRouter {
     _consecutiveEdgeFailures++;
     if (_consecutiveEdgeFailures >= threshold) {
       _consecutiveEdgeFailures = 0;
-      final cloudResult = await _prober(cloudBaseUrl, const Duration(seconds: 3));
+      final cloudResult =
+          await _prober(cloudBaseUrl, const Duration(seconds: 3));
       if (cloudResult.ok) {
         _edgeBusinessBlockedUntilMs =
             DateTime.now().millisecondsSinceEpoch + cooldown.inMilliseconds;

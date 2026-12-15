@@ -70,7 +70,7 @@ void main() {
       };
       final local = {
         'gearbox_oil_level': 'LOW_WARNING', // 与远端同改产生冲突
-        'blade_visual_check': 'PASS',       // 仅本地改动，应自动保留
+        'blade_visual_check': 'PASS', // 仅本地改动，应自动保留
         'notes': 'init',
       };
 
@@ -78,7 +78,8 @@ void main() {
         serverBaseline: baseline,
         localEdited: local,
       );
-      expect(patch.map((e) => e.fieldName).toSet(), {'gearbox_oil_level', 'blade_visual_check'});
+      expect(patch.map((e) => e.fieldName).toSet(),
+          {'gearbox_oil_level', 'blade_visual_check'});
 
       const conflict = ConflictReviewPayload(
         inspectionId: 'INSP-1',

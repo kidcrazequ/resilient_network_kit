@@ -53,7 +53,8 @@ class ResilientNetworkConfig {
     this.edgeBaseUrl,
     this.stationId = 'WF-GANSU-01',
     this.zstdDictId = 'v1',
-    this.zstdDictAsset = 'packages/resilient_network_kit/assets/dicts/field_v1.dict',
+    this.zstdDictAsset =
+        'packages/resilient_network_kit/assets/dicts/field_v1.dict',
     this.zstdDictBytes,
     this.fallbackDnsPool = const {},
     this.customOutboxExecutors = const {},
@@ -124,7 +125,8 @@ class ResilientNetworkKit {
     required this.mediaCacheDir,
   });
 
-  static Future<ResilientNetworkKit> initialize(ResilientNetworkConfig config) async {
+  static Future<ResilientNetworkKit> initialize(
+      ResilientNetworkConfig config) async {
     final authManager = config.overrideAuthManager ?? AuthSessionManager();
     await authManager.loadFromSecureStore();
     final dbKey = await authManager.getOrCreateDatabaseKey();
@@ -147,7 +149,9 @@ class ResilientNetworkKit {
     }
 
     Uint8List? dictBytes = config.zstdDictBytes;
-    if (dictBytes == null && config.zstdDictAsset != null && config.zstdDictAsset!.isNotEmpty) {
+    if (dictBytes == null &&
+        config.zstdDictAsset != null &&
+        config.zstdDictAsset!.isNotEmpty) {
       try {
         final bd = await rootBundle.load(config.zstdDictAsset!);
         dictBytes = bd.buffer.asUint8List();
@@ -156,7 +160,8 @@ class ResilientNetworkKit {
       }
     }
 
-    final zstdCodec = ZstdDictCodec(dictId: config.zstdDictId, dictBytes: dictBytes);
+    final zstdCodec =
+        ZstdDictCodec(dictId: config.zstdDictId, dictBytes: dictBytes);
     final qualityEngine = NetworkQualityEngine();
     final scheduler = NetworkQoSScheduler(qualityEngine);
     final telemetry = TelemetryCollector(db: db, deviceId: deviceId);
@@ -380,7 +385,8 @@ class ResilientNetworkKit {
 
     try {
       _connSub = Connectivity().onConnectivityChanged.listen((results) {
-        final hasAnyTransport = results.any((r) => r != ConnectivityResult.none);
+        final hasAnyTransport =
+            results.any((r) => r != ConnectivityResult.none);
         if (!hasAnyTransport) {
           qualityEngine.markOsOffline();
         } else {

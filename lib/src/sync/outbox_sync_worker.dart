@@ -90,7 +90,8 @@ class OutboxSyncWorker {
 
     try {
       while (true) {
-        final activeOwner = _authManager?.currentSession?.userId ?? _db.activeOwnerId;
+        final activeOwner =
+            _authManager?.currentSession?.userId ?? _db.activeOwnerId;
 
         // 停留在场站内网边缘路由时，主动轮询 /v1/edge/receipts/{id} 结清已上云的 EDGE_BUFFERED 记录
         var reconciledOnEdge = 0;
@@ -228,7 +229,8 @@ class OutboxSyncWorker {
             reconciled++;
           } else if (item.entityType == 'message') {
             // 兼容网关 cloud_seq 与 seq 字段，必须收到正序号才允许结清 (R18)
-            final seq = ((data['cloud_seq'] ?? data['seq']) as num?)?.toInt() ?? 0;
+            final seq =
+                ((data['cloud_seq'] ?? data['seq']) as num?)?.toInt() ?? 0;
             if (seq <= 0) {
               await _db.bumpOutboxNextRetryAt(
                 item.id,
@@ -239,13 +241,15 @@ class OutboxSyncWorker {
             final srvId = data['server_msg_id']?.toString();
             await _db.markMessageAcked(
               clientMsgId: item.entityId,
-              serverMsgId:
-                  (srvId != null && srvId.isNotEmpty) ? srvId : 'cloud_${item.id}',
+              serverMsgId: (srvId != null && srvId.isNotEmpty)
+                  ? srvId
+                  : 'cloud_${item.id}',
               seq: seq,
             );
             reconciled++;
           }
-        } else if (status == 'CONFLICT_REVIEW' && item.entityType == 'inspection') {
+        } else if (status == 'CONFLICT_REVIEW' &&
+            item.entityType == 'inspection') {
           final conflictObj = data['conflict'];
           final conflictJson = conflictObj == null
               ? '{}'
@@ -305,11 +309,13 @@ class OutboxSyncWorker {
               },
             ),
           );
-          final isEdge = resp.data is Map && (resp.data as Map)['edge_buffered'] == true;
+          final isEdge =
+              resp.data is Map && (resp.data as Map)['edge_buffered'] == true;
           if (isEdge) {
             await _db.markMessageEdgeBuffered(
               clientMsgId: proto.clientMsgId,
-              serverMsgId: ((resp.data as Map)['server_msg_id'] ?? 'edge').toString(),
+              serverMsgId:
+                  ((resp.data as Map)['server_msg_id'] ?? 'edge').toString(),
             );
             return false;
           }
@@ -317,7 +323,8 @@ class OutboxSyncWorker {
           return true;
         }
       case 'inspection':
-        final body = jsonDecode(utf8.decode(item.payloadBytes)) as Map<String, dynamic>;
+        final body =
+            jsonDecode(utf8.decode(item.payloadBytes)) as Map<String, dynamic>;
         final inspectionId = item.entityId;
         final resp = await _scheduler.enqueue<Response<dynamic>>(
           priority: RequestPriority.p1Foreground,
@@ -343,11 +350,15 @@ class OutboxSyncWorker {
         final respInspId = data['inspection_id']?.toString();
         final cloudVersion = (data['version'] as num?)?.toInt() ?? 0;
         final rawFields = data['fields'];
-        if (respInspId != null && respInspId.isNotEmpty && respInspId != inspectionId) {
-          throw StateError('Inspection ack mismatch: expected $inspectionId, got $respInspId');
+        if (respInspId != null &&
+            respInspId.isNotEmpty &&
+            respInspId != inspectionId) {
+          throw StateError(
+              'Inspection ack mismatch: expected $inspectionId, got $respInspId');
         }
         if (cloudVersion <= 0 || rawFields is! Map<String, dynamic>) {
-          throw StateError('Incomplete inspection ack for $inspectionId: version=$cloudVersion');
+          throw StateError(
+              'Incomplete inspection ack for $inspectionId: version=$cloudVersion');
         }
         // 云端最终确认：在单事务中删除当前任务、推进服务端基线，若有更新草稿则保留新输入与 PENDING 状态
         final serverFields = rawFields.map((k, v) => MapEntry(k, v.toString()));
@@ -361,11 +372,13 @@ class OutboxSyncWorker {
         );
         return true;
       default:
-        throw UnsupportedError('Unknown outbox entity_type: ${item.entityType}');
+        throw UnsupportedError(
+            'Unknown outbox entity_type: ${item.entityType}');
     }
   }
 
-  Future<void> _handleDioError(OutboxMutationEntity item, DioException err) async {
+  Future<void> _handleDioError(
+      OutboxMutationEntity item, DioException err) async {
     final status = err.response?.statusCode;
 
     // 边缘网关连续 5xx 或不可达时通知路由器重探，不依赖 OS 切网也能及时回退健康云端
@@ -398,14 +411,19 @@ class OutboxSyncWorker {
     }
 
     // 3. 400 / 403 / 404 等不可重试业务错误：终止死循环重试并标红告警
-    if (status != null && status >= 400 && status < 500 && status != 408 && status != 429) {
+    if (status != null &&
+        status >= 400 &&
+        status < 500 &&
+        status != 408 &&
+        status != 429) {
       await _db.updateOutboxState(
         id: item.id,
         status: 'FAILED_FATAL',
         lastError: 'Non-retryable HTTP $status',
       );
       if (item.entityType == 'message') {
-        await _db.updateMessageState(item.entityId, MessageSendState.failedManual);
+        await _db.updateMessageState(
+            item.entityId, MessageSendState.failedManual);
       }
       return;
     }

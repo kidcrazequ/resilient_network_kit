@@ -83,7 +83,8 @@ class OfflinePackManager {
       final fields = (m['fields'] as Map<String, dynamic>)
           .map((k, v) => MapEntry(k, v.toString()));
       // 原子校验本地未同步草稿与版本单调性：不覆盖 PENDING/CONFLICT，且拒绝晚到的旧快照回退
-      final applyResult = await _db.applyRemoteInspectionSnapshot(InspectionEntity(
+      final applyResult =
+          await _db.applyRemoteInspectionSnapshot(InspectionEntity(
         inspectionId: m['inspection_id'] as String,
         stationId: m['station_id'] as String,
         turbineId: m['turbine_id'] as String,
@@ -137,10 +138,12 @@ class OfflinePackManager {
       );
     }
 
-    final sopDocs = ((data['sop_documents'] as Map<String, dynamic>?) ?? const {})
-        .map((k, v) => MapEntry(k, v.toString()));
+    final sopDocs =
+        ((data['sop_documents'] as Map<String, dynamic>?) ?? const {})
+            .map((k, v) => MapEntry(k, v.toString()));
 
-    final rawPackVersion = (data['pack_version'] as num?)?.toInt() ?? sinceVersion;
+    final rawPackVersion =
+        (data['pack_version'] as num?)?.toInt() ?? sinceVersion;
     // 若因本地存在未结清草稿而跳过了任何远端工单，则不前推 packVersion，
     // 确保操作员撤销或合并本地草稿后下一次增量拉取仍能拿到被跳过的远端更新；
     // 同时对并发慢包保持 packVersion 单调不回退。
@@ -158,7 +161,8 @@ class OfflinePackManager {
       turbineCount: retainedTurbines,
       inspectionCount: retainedInspections,
       updatedAt: DateTime.now().millisecondsSinceEpoch,
-      sopDocuments: sopDocs.isNotEmpty ? sopDocs : (existing?.sopDocuments ?? const {}),
+      sopDocuments:
+          sopDocs.isNotEmpty ? sopDocs : (existing?.sopDocuments ?? const {}),
     );
     await _db.saveOfflinePackMeta(meta);
 

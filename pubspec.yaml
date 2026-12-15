@@ -3,7 +3,7 @@ description: >-
   Offline-first resilient networking SDK for Flutter: HTTP/3 QUIC, HttpDNS,
   QoS scheduling, Zstd dictionary compression, dual-channel messaging, outbox
   sync, and SQLCipher.
-version: 0.1.0
+version: 0.1.1
 homepage: https://github.com/kidcrazequ/resilient_network_kit
 repository: https://github.com/kidcrazequ/resilient_network_kit
 issue_tracker: https://github.com/kidcrazequ/resilient_network_kit/issues

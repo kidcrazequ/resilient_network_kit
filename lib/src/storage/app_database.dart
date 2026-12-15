@@ -13,9 +13,9 @@ import 'package:sqlite3/open.dart';
 // ============================================================
 
 enum MessageSendState {
-  queued(0),       // 本地已存，等待信号
-  sending(1),      // 传输中
-  sentAck(2),      // 云端已确认落盘
+  queued(0), // 本地已存，等待信号
+  sending(1), // 传输中
+  sentAck(2), // 云端已确认落盘
   failedManual(3), // 业务/致命失败，需手动重试
   edgeBuffered(4); // 边缘网关已暂存，待回传云端确认
 
@@ -101,12 +101,14 @@ class MessageEntity {
 
 class OutboxMutationEntity {
   final String id;
-  final String entityType; // 'message' | 'inspection' | 'alarm_ack' | 'media_complete'
+  final String
+      entityType; // 'message' | 'inspection' | 'alarm_ack' | 'media_complete'
   final String entityId;
-  final int priority;      // 0=P0, 1=P1, 2=P2, 3=P3
+  final int priority; // 0=P0, 1=P1, 2=P2, 3=P3
   final Uint8List payloadBytes;
   final String? dependsOnId;
-  final String status;     // 'PENDING' | 'IN_FLIGHT' | 'WAIT_NET' | 'EDGE_BUFFERED' | 'FAILED_FATAL'
+  final String
+      status; // 'PENDING' | 'IN_FLIGHT' | 'WAIT_NET' | 'EDGE_BUFFERED' | 'FAILED_FATAL'
   final int retryCount;
   final int nextRetryAt;
   final int createdAt;
@@ -130,7 +132,8 @@ class OutboxMutationEntity {
     this.everDispatched = false,
   });
 
-  factory OutboxMutationEntity.fromMap(Map<String, Object?> m) => OutboxMutationEntity(
+  factory OutboxMutationEntity.fromMap(Map<String, Object?> m) =>
+      OutboxMutationEntity(
         id: m['id'] as String,
         entityType: m['entity_type'] as String,
         entityId: m['entity_id'] as String,
@@ -156,7 +159,8 @@ class InspectionEntity {
   final int baseVersion;
   final Map<String, String> fields;
   final Map<String, String> serverBaselineFields;
-  final String syncStatus; // 'SYNCED' | 'PENDING' | 'EDGE_BUFFERED' | 'CONFLICT_REVIEW'
+  final String
+      syncStatus; // 'SYNCED' | 'PENDING' | 'EDGE_BUFFERED' | 'CONFLICT_REVIEW'
   final String? conflictPayloadJson;
   final int updatedAt;
   final String? draftOwnerId;
@@ -175,9 +179,11 @@ class InspectionEntity {
   });
 
   factory InspectionEntity.fromMap(Map<String, Object?> m) {
-    final fieldsMap = (jsonDecode(m['fields_json'] as String) as Map<String, dynamic>)
-        .map((k, v) => MapEntry(k, v.toString()));
-    final baseMap = (jsonDecode(m['server_baseline_json'] as String) as Map<String, dynamic>)
+    final fieldsMap =
+        (jsonDecode(m['fields_json'] as String) as Map<String, dynamic>)
+            .map((k, v) => MapEntry(k, v.toString()));
+    final baseMap = (jsonDecode(m['server_baseline_json'] as String)
+            as Map<String, dynamic>)
         .map((k, v) => MapEntry(k, v.toString()));
     return InspectionEntity(
       inspectionId: m['inspection_id'] as String,
@@ -204,7 +210,8 @@ class MediaTransferEntity {
   final int chunkSize;
   final int totalChunks;
   final Set<int> uploadedChunks;
-  final String status; // 'PENDING_INIT' | 'UPLOADING' | 'PAUSED_WEAK_NET' | 'COMPLETED' | 'FAILED'
+  final String
+      status; // 'PENDING_INIT' | 'UPLOADING' | 'PAUSED_WEAK_NET' | 'COMPLETED' | 'FAILED'
   final String? serverFileUrl;
   final int updatedAt;
   final String ownerId;
@@ -225,12 +232,14 @@ class MediaTransferEntity {
     this.ownerId = '',
   });
 
-  double get progress => totalChunks <= 0 ? 0.0 : uploadedChunks.length / totalChunks;
+  double get progress =>
+      totalChunks <= 0 ? 0.0 : uploadedChunks.length / totalChunks;
 
   factory MediaTransferEntity.fromMap(Map<String, Object?> m) {
-    final list = (jsonDecode(m['uploaded_chunks_json'] as String) as List<dynamic>)
-        .map((e) => (e as num).toInt())
-        .toSet();
+    final list =
+        (jsonDecode(m['uploaded_chunks_json'] as String) as List<dynamic>)
+            .map((e) => (e as num).toInt())
+            .toSet();
     return MediaTransferEntity(
       transferId: m['transfer_id'] as String,
       sha256: m['sha256'] as String,
@@ -304,7 +313,8 @@ class OfflinePackMeta {
 // ============================================================
 
 class FieldAppDatabase extends GeneratedDatabase {
-  final StreamController<String> _changeBus = StreamController<String>.broadcast();
+  final StreamController<String> _changeBus =
+      StreamController<String>.broadcast();
   bool _initialized = false;
   String? _activeOwnerId;
   bool _hasBoundAccount = false;
@@ -444,8 +454,10 @@ class FieldAppDatabase extends GeneratedDatabase {
         ever_dispatched INTEGER NOT NULL DEFAULT 0
       )
     ''');
-    await _ensureColumn('outbox_mutations', "owner_id TEXT NOT NULL DEFAULT ''");
-    await _ensureColumn('outbox_mutations', 'ever_dispatched INTEGER NOT NULL DEFAULT 0');
+    await _ensureColumn(
+        'outbox_mutations', "owner_id TEXT NOT NULL DEFAULT ''");
+    await _ensureColumn(
+        'outbox_mutations', 'ever_dispatched INTEGER NOT NULL DEFAULT 0');
     await customStatement(
       'CREATE INDEX IF NOT EXISTS idx_outbox_dispatch ON outbox_mutations(status, priority, next_retry_at)',
     );
@@ -593,7 +605,8 @@ class FieldAppDatabase extends GeneratedDatabase {
   // -------------------- Outbox 原子写入与拓扑查询 --------------------
 
   Future<void> enqueueOutbox(OutboxMutationEntity item) async {
-    final effectiveOwner = item.ownerId.isNotEmpty ? item.ownerId : (_activeOwnerId ?? '');
+    final effectiveOwner =
+        item.ownerId.isNotEmpty ? item.ownerId : (_activeOwnerId ?? '');
     await customInsert(
       '''
       INSERT OR REPLACE INTO outbox_mutations
@@ -865,7 +878,9 @@ class FieldAppDatabase extends GeneratedDatabase {
       );
       final effectiveOwner = outbox.ownerId.isNotEmpty
           ? outbox.ownerId
-          : (message.senderId.isNotEmpty ? message.senderId : (_activeOwnerId ?? ''));
+          : (message.senderId.isNotEmpty
+              ? message.senderId
+              : (_activeOwnerId ?? ''));
       await customInsert(
         '''
         INSERT OR REPLACE INTO outbox_mutations
@@ -913,7 +928,8 @@ class FieldAppDatabase extends GeneratedDatabase {
           Variable<String>(clientMsgId),
         ],
       );
-      await customStatement('DELETE FROM outbox_mutations WHERE id = ?', [clientMsgId]);
+      await customStatement(
+          'DELETE FROM outbox_mutations WHERE id = ?', [clientMsgId]);
     });
     _notify('messages');
     _notify('outbox_mutations');
@@ -957,7 +973,8 @@ class FieldAppDatabase extends GeneratedDatabase {
     _notify('outbox_mutations');
   }
 
-  Future<void> updateMessageState(String clientMsgId, MessageSendState state) async {
+  Future<void> updateMessageState(
+      String clientMsgId, MessageSendState state) async {
     await customUpdate(
       'UPDATE messages SET send_state = ? WHERE client_msg_id = ?',
       variables: [Variable<int>(state.code), Variable<String>(clientMsgId)],
@@ -965,7 +982,8 @@ class FieldAppDatabase extends GeneratedDatabase {
     _notify('messages');
   }
 
-  Future<void> upsertSyncedMessages(List<MessageEntity> items, {String? convId, int? nextSeq}) async {
+  Future<void> upsertSyncedMessages(List<MessageEntity> items,
+      {String? convId, int? nextSeq}) async {
     if (items.isEmpty && nextSeq == null) return;
     await transaction(() async {
       for (final m in items) {
@@ -1137,7 +1155,8 @@ class FieldAppDatabase extends GeneratedDatabase {
             Variable<int>(t.updatedAt),
           ],
         );
-        await customStatement('DELETE FROM turbines_fts WHERE turbine_id = ?', [t.turbineId]);
+        await customStatement(
+            'DELETE FROM turbines_fts WHERE turbine_id = ?', [t.turbineId]);
         await customInsert(
           'INSERT INTO turbines_fts (turbine_id, station_id, name, status) VALUES (?, ?, ?, ?)',
           variables: [
@@ -1168,7 +1187,8 @@ class FieldAppDatabase extends GeneratedDatabase {
     return list.length;
   }
 
-  Stream<List<TurbineEntity>> watchTurbines(String stationId, {String keyword = ''}) {
+  Stream<List<TurbineEntity>> watchTurbines(String stationId,
+      {String keyword = ''}) {
     return _watchTable({'turbines'}, () async {
       final q = keyword.trim();
       if (q.isEmpty) {
@@ -1219,9 +1239,11 @@ class FieldAppDatabase extends GeneratedDatabase {
   // -------------------- 巡检工单与字段冲突 --------------------
 
   InspectionEntity _draftFromMap(Map<String, Object?> m) {
-    final fieldsMap = (jsonDecode(m['fields_json'] as String) as Map<String, dynamic>)
-        .map((k, v) => MapEntry(k, v.toString()));
-    final baseMap = (jsonDecode(m['server_baseline_json'] as String) as Map<String, dynamic>)
+    final fieldsMap =
+        (jsonDecode(m['fields_json'] as String) as Map<String, dynamic>)
+            .map((k, v) => MapEntry(k, v.toString()));
+    final baseMap = (jsonDecode(m['server_baseline_json'] as String)
+            as Map<String, dynamic>)
         .map((k, v) => MapEntry(k, v.toString()));
     return InspectionEntity(
       inspectionId: m['inspection_id'] as String,
@@ -1276,7 +1298,8 @@ class FieldAppDatabase extends GeneratedDatabase {
         Variable<String>(insp.syncStatus),
         Variable<String>(insp.conflictPayloadJson),
         Variable<int>(insp.updatedAt),
-        Variable<String>(insp.syncStatus == 'SYNCED' ? null : insp.draftOwnerId),
+        Variable<String>(
+            insp.syncStatus == 'SYNCED' ? null : insp.draftOwnerId),
       ],
     );
   }
@@ -1296,7 +1319,8 @@ class FieldAppDatabase extends GeneratedDatabase {
   /// 原子应用远端权威工单快照：
   /// 1. 若当前操作员对该工单持有未结清私有草稿（或存量非 SYNCED 行），跳过覆盖并返回 skippedDueToLocalDraft=true；
   /// 2. 远端版本号低于本地已确认 baseVersion（慢包晚到）时拒绝回退，保证单调前进。
-  Future<({bool applied, bool skippedDueToLocalDraft})> applyRemoteInspectionSnapshot(
+  Future<({bool applied, bool skippedDueToLocalDraft})>
+      applyRemoteInspectionSnapshot(
     InspectionEntity remote,
   ) async {
     var result = (applied: false, skippedDueToLocalDraft: false);
@@ -1305,9 +1329,13 @@ class FieldAppDatabase extends GeneratedDatabase {
       if (owner != null && owner.isNotEmpty) {
         final draftRow = await customSelect(
           'SELECT sync_status FROM inspection_drafts WHERE owner_id = ? AND inspection_id = ?',
-          variables: [Variable<String>(owner), Variable<String>(remote.inspectionId)],
+          variables: [
+            Variable<String>(owner),
+            Variable<String>(remote.inspectionId)
+          ],
         ).getSingleOrNull();
-        if (draftRow != null && draftRow.read<String>('sync_status') != 'SYNCED') {
+        if (draftRow != null &&
+            draftRow.read<String>('sync_status') != 'SYNCED') {
           result = (applied: false, skippedDueToLocalDraft: true);
           return;
         }
@@ -1465,15 +1493,18 @@ class FieldAppDatabase extends GeneratedDatabase {
         'SELECT base_version FROM inspections WHERE inspection_id = ?',
         variables: [Variable<String>(rebasedInspection.inspectionId)],
       ).getSingleOrNull();
-      final existingServerVer = existingServerRow?.read<int>('base_version') ?? -1;
+      final existingServerVer =
+          existingServerRow?.read<int>('base_version') ?? -1;
       if (rebasedInspection.baseVersion >= existingServerVer) {
         await _upsertServerInspectionRow(InspectionEntity(
           inspectionId: rebasedInspection.inspectionId,
           stationId: rebasedInspection.stationId,
           turbineId: rebasedInspection.turbineId,
           baseVersion: rebasedInspection.baseVersion,
-          fields: Map<String, String>.from(rebasedInspection.serverBaselineFields),
-          serverBaselineFields: Map<String, String>.from(rebasedInspection.serverBaselineFields),
+          fields:
+              Map<String, String>.from(rebasedInspection.serverBaselineFields),
+          serverBaselineFields:
+              Map<String, String>.from(rebasedInspection.serverBaselineFields),
           syncStatus: 'SYNCED',
           conflictPayloadJson: null,
           updatedAt: rebasedInspection.updatedAt,
@@ -1497,8 +1528,9 @@ class FieldAppDatabase extends GeneratedDatabase {
       }
 
       if (resolutionOutbox != null) {
-        final effectiveOwner =
-            resolutionOutbox.ownerId.isNotEmpty ? resolutionOutbox.ownerId : actorOwner;
+        final effectiveOwner = resolutionOutbox.ownerId.isNotEmpty
+            ? resolutionOutbox.ownerId
+            : actorOwner;
         await customInsert(
           '''
           INSERT OR REPLACE INTO outbox_mutations
@@ -1536,12 +1568,16 @@ class FieldAppDatabase extends GeneratedDatabase {
     required String lastError,
   }) async {
     await transaction(() async {
-      final effectiveOwner = ownerId.isNotEmpty ? ownerId : (_activeOwnerId ?? '');
+      final effectiveOwner =
+          ownerId.isNotEmpty ? ownerId : (_activeOwnerId ?? '');
       InspectionEntity? existing;
       if (effectiveOwner.isNotEmpty) {
         final dRow = await customSelect(
           'SELECT * FROM inspection_drafts WHERE owner_id = ? AND inspection_id = ?',
-          variables: [Variable<String>(effectiveOwner), Variable<String>(inspectionId)],
+          variables: [
+            Variable<String>(effectiveOwner),
+            Variable<String>(inspectionId)
+          ],
         ).getSingleOrNull();
         if (dRow != null) {
           existing = _draftFromMap(dRow.data);
@@ -1567,7 +1603,9 @@ class FieldAppDatabase extends GeneratedDatabase {
           syncStatus: 'CONFLICT_REVIEW',
           conflictPayloadJson: conflictPayloadJson,
           updatedAt: DateTime.now().millisecondsSinceEpoch,
-          draftOwnerId: effectiveOwner.isNotEmpty ? effectiveOwner : existing.draftOwnerId,
+          draftOwnerId: effectiveOwner.isNotEmpty
+              ? effectiveOwner
+              : existing.draftOwnerId,
         );
         if (effectiveOwner.isNotEmpty) {
           await _upsertDraftRow(effectiveOwner, conflicted);
@@ -1632,13 +1670,17 @@ class FieldAppDatabase extends GeneratedDatabase {
         } catch (_) {}
       }
 
-      await customStatement('DELETE FROM outbox_mutations WHERE id = ?', [outboxId]);
+      await customStatement(
+          'DELETE FROM outbox_mutations WHERE id = ?', [outboxId]);
 
       InspectionEntity? existing;
       if (ackedOwner.isNotEmpty) {
         final dRow = await customSelect(
           'SELECT * FROM inspection_drafts WHERE owner_id = ? AND inspection_id = ?',
-          variables: [Variable<String>(ackedOwner), Variable<String>(inspectionId)],
+          variables: [
+            Variable<String>(ackedOwner),
+            Variable<String>(inspectionId)
+          ],
         ).getSingleOrNull();
         if (dRow != null) {
           existing = _draftFromMap(dRow.data);
@@ -1648,12 +1690,14 @@ class FieldAppDatabase extends GeneratedDatabase {
         'SELECT * FROM inspections WHERE inspection_id = ?',
         variables: [Variable<String>(inspectionId)],
       ).getSingleOrNull();
-      final existingServer = serverRow != null ? InspectionEntity.fromMap(serverRow.data) : null;
+      final existingServer =
+          serverRow != null ? InspectionEntity.fromMap(serverRow.data) : null;
       existing ??= existingServer;
       if (existing == null) return;
 
       // 始终以云端确认快照单调更新共享表 inspections
-      if (existingServer == null || serverVersion >= existingServer.baseVersion) {
+      if (existingServer == null ||
+          serverVersion >= existingServer.baseVersion) {
         await _upsertServerInspectionRow(InspectionEntity(
           inspectionId: existing.inspectionId,
           stationId: existing.stationId,
@@ -1676,7 +1720,10 @@ class FieldAppDatabase extends GeneratedDatabase {
                 AND (owner_id = '' OR owner_id = ?)
               ORDER BY created_at ASC
               ''',
-              variables: [Variable<String>(inspectionId), Variable<String>(ackedOwner)],
+              variables: [
+                Variable<String>(inspectionId),
+                Variable<String>(ackedOwner)
+              ],
             ).get()
           : await customSelect(
               '''
@@ -1686,7 +1733,9 @@ class FieldAppDatabase extends GeneratedDatabase {
               ''',
               variables: [Variable<String>(inspectionId)],
             ).get();
-      final remaining = remainingRows.map((r) => OutboxMutationEntity.fromMap(r.data)).toList();
+      final remaining = remainingRows
+          .map((r) => OutboxMutationEntity.fromMap(r.data))
+          .toList();
 
       if (remaining.isEmpty) {
         if (ackedOwner.isNotEmpty) {
@@ -1696,14 +1745,16 @@ class FieldAppDatabase extends GeneratedDatabase {
           );
         }
       } else {
-        final expectedAfterAck = Map<String, String>.from(existing.serverBaselineFields)
-          ..addAll(ackedChanges);
+        final expectedAfterAck =
+            Map<String, String>.from(existing.serverBaselineFields)
+              ..addAll(ackedChanges);
 
         final mergedLocalFields = Map<String, String>.from(serverFields);
         final remainingTargets = <String, String>{};
         for (final pending in remaining) {
           try {
-            final pm = jsonDecode(utf8.decode(pending.payloadBytes)) as Map<String, dynamic>;
+            final pm = jsonDecode(utf8.decode(pending.payloadBytes))
+                as Map<String, dynamic>;
             final changes = (pm['changes'] as List<dynamic>?) ?? const [];
             for (final c in changes) {
               final cm = c as Map<String, dynamic>;
@@ -1732,7 +1783,8 @@ class FieldAppDatabase extends GeneratedDatabase {
           syncStatus: 'PENDING',
           conflictPayloadJson: null,
           updatedAt: existing.updatedAt,
-          draftOwnerId: ackedOwner.isNotEmpty ? ackedOwner : existing.draftOwnerId,
+          draftOwnerId:
+              ackedOwner.isNotEmpty ? ackedOwner : existing.draftOwnerId,
         );
         if (ackedOwner.isNotEmpty) {
           await _upsertDraftRow(ackedOwner, updatedDraft);
@@ -1748,9 +1800,10 @@ class FieldAppDatabase extends GeneratedDatabase {
           final currentPendingFields = <String>{};
           if (pending.status == 'PENDING' || pending.status == 'WAIT_NET') {
             try {
-              final payloadMap =
-                  jsonDecode(utf8.decode(pending.payloadBytes)) as Map<String, dynamic>;
-              final changes = (payloadMap['changes'] as List<dynamic>?) ?? const [];
+              final payloadMap = jsonDecode(utf8.decode(pending.payloadBytes))
+                  as Map<String, dynamic>;
+              final changes =
+                  (payloadMap['changes'] as List<dynamic>?) ?? const [];
               var alreadyLocked = payloadMap['rebase_locked'] == true;
               var safeToRebase = !alreadyLocked;
               var lockChanged = false;
@@ -1764,7 +1817,8 @@ class FieldAppDatabase extends GeneratedDatabase {
                 final expectedOldVal = (cm['old_value'] ?? '').toString();
                 if (actualServerVal != expectedOldVal) {
                   safeToRebase = false;
-                  if (!fieldsTouchedByEarlierPending.contains(fname) && !alreadyLocked) {
+                  if (!fieldsTouchedByEarlierPending.contains(fname) &&
+                      !alreadyLocked) {
                     payloadMap['rebase_locked'] = true;
                     alreadyLocked = true;
                     lockChanged = true;
@@ -1774,26 +1828,36 @@ class FieldAppDatabase extends GeneratedDatabase {
 
               if (safeToRebase) {
                 payloadMap['base_version'] = serverVersion;
-                final newBytes = Uint8List.fromList(utf8.encode(jsonEncode(payloadMap)));
+                final newBytes =
+                    Uint8List.fromList(utf8.encode(jsonEncode(payloadMap)));
                 await customUpdate(
                   'UPDATE outbox_mutations SET payload_bytes = ? WHERE id = ?',
-                  variables: [Variable<Uint8List>(newBytes), Variable<String>(pending.id)],
+                  variables: [
+                    Variable<Uint8List>(newBytes),
+                    Variable<String>(pending.id)
+                  ],
                 );
               } else if (lockChanged) {
-                final newBytes = Uint8List.fromList(utf8.encode(jsonEncode(payloadMap)));
+                final newBytes =
+                    Uint8List.fromList(utf8.encode(jsonEncode(payloadMap)));
                 await customUpdate(
                   'UPDATE outbox_mutations SET payload_bytes = ? WHERE id = ?',
-                  variables: [Variable<Uint8List>(newBytes), Variable<String>(pending.id)],
+                  variables: [
+                    Variable<Uint8List>(newBytes),
+                    Variable<String>(pending.id)
+                  ],
                 );
               }
             } catch (_) {}
           } else {
             try {
-              final payloadMap =
-                  jsonDecode(utf8.decode(pending.payloadBytes)) as Map<String, dynamic>;
-              final changes = (payloadMap['changes'] as List<dynamic>?) ?? const [];
+              final payloadMap = jsonDecode(utf8.decode(pending.payloadBytes))
+                  as Map<String, dynamic>;
+              final changes =
+                  (payloadMap['changes'] as List<dynamic>?) ?? const [];
               for (final c in changes) {
-                final fname = (c as Map<String, dynamic>)['field_name']?.toString() ?? '';
+                final fname =
+                    (c as Map<String, dynamic>)['field_name']?.toString() ?? '';
                 if (fname.isNotEmpty) currentPendingFields.add(fname);
               }
             } catch (_) {}
@@ -1868,12 +1932,16 @@ class FieldAppDatabase extends GeneratedDatabase {
     _notify('outbox_mutations');
   }
 
-  Future<InspectionEntity?> getInspection(String inspectionId, {String? ownerId}) async {
+  Future<InspectionEntity?> getInspection(String inspectionId,
+      {String? ownerId}) async {
     final effectiveOwner = ownerId ?? _activeOwnerId;
     if (effectiveOwner != null && effectiveOwner.isNotEmpty) {
       final draftRow = await customSelect(
         'SELECT * FROM inspection_drafts WHERE owner_id = ? AND inspection_id = ?',
-        variables: [Variable<String>(effectiveOwner), Variable<String>(inspectionId)],
+        variables: [
+          Variable<String>(effectiveOwner),
+          Variable<String>(inspectionId)
+        ],
       ).getSingleOrNull();
       if (draftRow != null) {
         return _draftFromMap(draftRow.data);
@@ -1886,7 +1954,8 @@ class FieldAppDatabase extends GeneratedDatabase {
     return row == null ? null : InspectionEntity.fromMap(row.data);
   }
 
-  Future<List<InspectionEntity>> _loadVisibleInspections(String stationId) async {
+  Future<List<InspectionEntity>> _loadVisibleInspections(
+      String stationId) async {
     final serverRows = await customSelect(
       'SELECT * FROM inspections WHERE station_id = ? ORDER BY updated_at DESC',
       variables: [Variable<String>(stationId)],
@@ -1908,7 +1977,8 @@ class FieldAppDatabase extends GeneratedDatabase {
           turbineId: item.turbineId,
           baseVersion: item.baseVersion,
           fields: Map<String, String>.from(item.serverBaselineFields),
-          serverBaselineFields: Map<String, String>.from(item.serverBaselineFields),
+          serverBaselineFields:
+              Map<String, String>.from(item.serverBaselineFields),
           syncStatus: 'SYNCED',
           conflictPayloadJson: null,
           updatedAt: item.updatedAt,
@@ -1936,7 +2006,8 @@ class FieldAppDatabase extends GeneratedDatabase {
   }
 
   Stream<List<InspectionEntity>> watchInspections(String stationId) {
-    return _watchTable({'inspections'}, () => _loadVisibleInspections(stationId));
+    return _watchTable(
+        {'inspections'}, () => _loadVisibleInspections(stationId));
   }
 
   // -------------------- 大文件分片续传进度表 --------------------
@@ -2086,8 +2157,9 @@ class FieldAppDatabase extends GeneratedDatabase {
       variables: [Variable<String>(stationId)],
     ).getSingleOrNull();
     if (row == null) return null;
-    final sops = (jsonDecode(row.read<String>('sop_docs_json')) as Map<String, dynamic>)
-        .map((k, v) => MapEntry(k, v.toString()));
+    final sops =
+        (jsonDecode(row.read<String>('sop_docs_json')) as Map<String, dynamic>)
+            .map((k, v) => MapEntry(k, v.toString()));
     return OfflinePackMeta(
       stationId: stationId,
       packVersion: row.read<int>('pack_version'),
@@ -2100,7 +2172,8 @@ class FieldAppDatabase extends GeneratedDatabase {
 
   // -------------------- 遥测本地缓冲 --------------------
 
-  Future<void> insertTelemetryEvent(String eventId, Map<String, dynamic> payload) async {
+  Future<void> insertTelemetryEvent(
+      String eventId, Map<String, dynamic> payload) async {
     await customInsert(
       'INSERT OR IGNORE INTO telemetry_events (event_id, payload_json, created_at) VALUES (?, ?, ?)',
       variables: [
@@ -2111,13 +2184,15 @@ class FieldAppDatabase extends GeneratedDatabase {
     );
   }
 
-  Future<List<Map<String, dynamic>>> fetchTelemetryBatch({int limit = 50}) async {
+  Future<List<Map<String, dynamic>>> fetchTelemetryBatch(
+      {int limit = 50}) async {
     final rows = await customSelect(
       'SELECT event_id, payload_json FROM telemetry_events ORDER BY created_at ASC LIMIT ?',
       variables: [Variable<int>(limit)],
     ).get();
     return rows
-        .map((r) => jsonDecode(r.read<String>('payload_json')) as Map<String, dynamic>)
+        .map((r) =>
+            jsonDecode(r.read<String>('payload_json')) as Map<String, dynamic>)
         .toList();
   }
 
@@ -2125,14 +2200,17 @@ class FieldAppDatabase extends GeneratedDatabase {
     if (eventIds.isEmpty) return;
     await transaction(() async {
       for (final id in eventIds) {
-        await customStatement('DELETE FROM telemetry_events WHERE event_id = ?', [id]);
+        await customStatement(
+            'DELETE FROM telemetry_events WHERE event_id = ?', [id]);
       }
     });
   }
 
   /// 遥测缓冲表容量保护：超过 keepMax 条自动淘汰最旧记录
   Future<int> pruneOldTelemetry({int keepMax = 5000}) async {
-    final countRow = await customSelect('SELECT COUNT(*) AS c FROM telemetry_events').getSingle();
+    final countRow =
+        await customSelect('SELECT COUNT(*) AS c FROM telemetry_events')
+            .getSingle();
     final total = countRow.read<int>('c');
     if (total <= keepMax) return 0;
     final toDelete = total - keepMax;

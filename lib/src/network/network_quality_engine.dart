@@ -125,7 +125,8 @@ class NetworkQualityEngine {
         uploadDurationMs != null &&
         uploadDurationMs > 0) {
       sampleUplinkBps = (uploadedBytes * 1000.0) / uploadDurationMs;
-      _estimatedUplinkBps = _alpha * sampleUplinkBps + (1 - _alpha) * _estimatedUplinkBps;
+      _estimatedUplinkBps =
+          _alpha * sampleUplinkBps + (1 - _alpha) * _estimatedUplinkBps;
       _lastUplinkSampleAtMs = nowMs;
       _goodSmallSamplesSinceUplink = 0;
     }
@@ -139,7 +140,8 @@ class NetworkQualityEngine {
       // 若持续观测到低延迟成功小包或旧带宽样本过期（>60s），平滑放宽至可探测基线以重新评估上行能力。
       if (sampleUplinkBps == null && (rttMs == null || rttMs < 400.0)) {
         _goodSmallSamplesSinceUplink++;
-        final uplinkExpired = _lastUplinkSampleAtMs > 0 && (nowMs - _lastUplinkSampleAtMs) > 60000;
+        final uplinkExpired = _lastUplinkSampleAtMs > 0 &&
+            (nowMs - _lastUplinkSampleAtMs) > 60000;
         if (_estimatedUplinkBps < 30 * 1024.0 &&
             (_goodSmallSamplesSinceUplink >= 10 || uplinkExpired)) {
           _estimatedUplinkBps = 64 * 1024.0;

@@ -7,7 +7,9 @@ import 'package:resilient_network_kit/resilient_network_kit.dart';
 
 void main() {
   group('生产级安全、自愈、FTS5 与容量治理单元测试', () {
-    test('AuthSessionManager：256-bit SQLCipher 密钥托管、RBAC 越权防护与 401 SingleFlight 并发去重续期', () async {
+    test(
+        'AuthSessionManager：256-bit SQLCipher 密钥托管、RBAC 越权防护与 401 SingleFlight 并发去重续期',
+        () async {
       final store = InMemorySecureStore();
       var refreshCalls = 0;
 
@@ -46,11 +48,14 @@ void main() {
       ));
 
       // RBAC 校验：允许授权场站，拒绝越权场站
-      expect(() => auth.assertStationAuthorized('WF-GANSU-01'), returnsNormally);
-      expect(() => auth.assertStationAuthorized('WF-MENGXI-99'), throwsStateError);
+      expect(
+          () => auth.assertStationAuthorized('WF-GANSU-01'), returnsNormally);
+      expect(
+          () => auth.assertStationAuthorized('WF-MENGXI-99'), throwsStateError);
 
       // 5 个并发请求同时触发 Token 续期，SingleFlight 必须只发 1 次物理 refresh 请求
-      final tokens = await Future.wait(List.generate(5, (_) => auth.getValidAccessToken()));
+      final tokens = await Future.wait(
+          List.generate(5, (_) => auth.getValidAccessToken()));
       expect(refreshCalls, 1);
       expect(tokens, everyElement('jwt_new_1'));
       auth.dispose();
@@ -73,13 +78,16 @@ void main() {
       ));
 
       // 自愈前不会被 fetchReadyOutbox 捞起
-      expect((await db.fetchReadyOutbox(nowMs: now + 1000, maxPriority: 3)).length, 0);
+      expect(
+          (await db.fetchReadyOutbox(nowMs: now + 1000, maxPriority: 3)).length,
+          0);
 
       // 模拟 App 重启执行崩溃恢复
       final recovered = await db.recoverCrashedInFlightMutations();
       expect(recovered, 1);
 
-      final ready = await db.fetchReadyOutbox(nowMs: now + 1000, maxPriority: 3);
+      final ready =
+          await db.fetchReadyOutbox(nowMs: now + 1000, maxPriority: 3);
       expect(ready.length, 1);
       expect(ready.first.id, 'crashed_task_1');
       expect(ready.first.status, 'PENDING');
@@ -112,11 +120,13 @@ void main() {
         ),
       ]);
 
-      final byChinese = await db.watchTurbines('WF-GANSU-01', keyword: '变桨故障').first;
+      final byChinese =
+          await db.watchTurbines('WF-GANSU-01', keyword: '变桨故障').first;
       expect(byChinese.length, 1);
       expect(byChinese.first.turbineId, 'WF-GANSU-01-WTG-002');
 
-      final byStatus = await db.watchTurbines('WF-GANSU-01', keyword: 'FAULT').first;
+      final byStatus =
+          await db.watchTurbines('WF-GANSU-01', keyword: 'FAULT').first;
       expect(byStatus.length, 1);
       expect(byStatus.first.turbineId, 'WF-GANSU-01-WTG-002');
       await db.close();
@@ -155,8 +165,8 @@ void main() {
         );
         final report = await gov.runGovernance(mediaCacheDir: tempDir);
 
-        expect(protectedFile.existsSync(), isTrue);   // 待续传文件绝不误删
-        expect(oldCacheFile.existsSync(), isFalse);   // 超限旧图被 LRU 淘汰
+        expect(protectedFile.existsSync(), isTrue); // 待续传文件绝不误删
+        expect(oldCacheFile.existsSync(), isFalse); // 超限旧图被 LRU 淘汰
         expect(report.removedMediaFiles, 1);
         expect(report.prunedTelemetryRows, 10);
         expect((await db.fetchTelemetryBatch(limit: 100)).length, 5);

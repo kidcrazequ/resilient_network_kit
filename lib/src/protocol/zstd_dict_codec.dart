@@ -98,7 +98,8 @@ class ZstdDictCodec {
     _bindings = _ZstdNativeBindings.tryLoad();
   }
 
-  bool get hasNativeZstd => _bindings != null && _dictBytes != null && _dictBytes.isNotEmpty;
+  bool get hasNativeZstd =>
+      _bindings != null && _dictBytes != null && _dictBytes.isNotEmpty;
 
   String get acceptEncodingHeader => hasNativeZstd ? 'zstd, gzip' : 'gzip';
 
@@ -155,7 +156,9 @@ class ZstdDictCodec {
       if (_bindings == null) {
         throw StateError('Received zstd payload but libzstd is unavailable');
       }
-      final dict = (responseDictId == dictId) ? (_dictBytes ?? Uint8List(0)) : Uint8List(0);
+      final dict = (responseDictId == dictId)
+          ? (_dictBytes ?? Uint8List(0))
+          : Uint8List(0);
       final out = _bindings!.decompressWithDict(data, dict);
       if (out == null) {
         throw const FormatException('Zstd decompression failed');
@@ -178,15 +181,25 @@ class _ZstdNativeBindings {
   final _GetFrameContentSizeDart _getFrameContentSize;
 
   _ZstdNativeBindings(ffi.DynamicLibrary lib)
-      : _createCCtx = lib.lookupFunction<_CreateCCtxNative, _CreateCCtxDart>('ZSTD_createCCtx'),
-        _freeCCtx = lib.lookupFunction<_FreeCCtxNative, _FreeCCtxDart>('ZSTD_freeCCtx'),
-        _createDCtx = lib.lookupFunction<_CreateDCtxNative, _CreateDCtxDart>('ZSTD_createDCtx'),
-        _freeDCtx = lib.lookupFunction<_FreeDCtxNative, _FreeDCtxDart>('ZSTD_freeDCtx'),
-        _compressBound = lib.lookupFunction<_CompressBoundNative, _CompressBoundDart>('ZSTD_compressBound'),
-        _isError = lib.lookupFunction<_IsErrorNative, _IsErrorDart>('ZSTD_isError'),
-        _compressUsingDict = lib.lookupFunction<_CompressUsingDictNative, _CompressUsingDictDart>('ZSTD_compress_usingDict'),
-        _decompressUsingDict = lib.lookupFunction<_DecompressUsingDictNative, _DecompressUsingDictDart>('ZSTD_decompress_usingDict'),
-        _getFrameContentSize = lib.lookupFunction<_GetFrameContentSizeNative, _GetFrameContentSizeDart>('ZSTD_getFrameContentSize');
+      : _createCCtx = lib.lookupFunction<_CreateCCtxNative, _CreateCCtxDart>(
+            'ZSTD_createCCtx'),
+        _freeCCtx =
+            lib.lookupFunction<_FreeCCtxNative, _FreeCCtxDart>('ZSTD_freeCCtx'),
+        _createDCtx = lib.lookupFunction<_CreateDCtxNative, _CreateDCtxDart>(
+            'ZSTD_createDCtx'),
+        _freeDCtx =
+            lib.lookupFunction<_FreeDCtxNative, _FreeDCtxDart>('ZSTD_freeDCtx'),
+        _compressBound =
+            lib.lookupFunction<_CompressBoundNative, _CompressBoundDart>(
+                'ZSTD_compressBound'),
+        _isError =
+            lib.lookupFunction<_IsErrorNative, _IsErrorDart>('ZSTD_isError'),
+        _compressUsingDict = lib.lookupFunction<_CompressUsingDictNative,
+            _CompressUsingDictDart>('ZSTD_compress_usingDict'),
+        _decompressUsingDict = lib.lookupFunction<_DecompressUsingDictNative,
+            _DecompressUsingDictDart>('ZSTD_decompress_usingDict'),
+        _getFrameContentSize = lib.lookupFunction<_GetFrameContentSizeNative,
+            _GetFrameContentSizeDart>('ZSTD_getFrameContentSize');
 
   static _ZstdNativeBindings? tryLoad() {
     final candidates = <String>[
@@ -225,7 +238,8 @@ class _ZstdNativeBindings {
     final bound = _compressBound(src.length);
     final srcPtr = calloc<ffi.Uint8>(src.length);
     final dstPtr = calloc<ffi.Uint8>(bound);
-    final dictPtr = dict.isNotEmpty ? calloc<ffi.Uint8>(dict.length) : ffi.nullptr;
+    final dictPtr =
+        dict.isNotEmpty ? calloc<ffi.Uint8>(dict.length) : ffi.nullptr;
 
     try {
       srcPtr.asTypedList(src.length).setAll(0, src);
@@ -257,7 +271,8 @@ class _ZstdNativeBindings {
     if (dctx == ffi.nullptr) return null;
 
     final srcPtr = calloc<ffi.Uint8>(src.length);
-    final dictPtr = dict.isNotEmpty ? calloc<ffi.Uint8>(dict.length) : ffi.nullptr;
+    final dictPtr =
+        dict.isNotEmpty ? calloc<ffi.Uint8>(dict.length) : ffi.nullptr;
     ffi.Pointer<ffi.Uint8>? dstPtr;
 
     try {

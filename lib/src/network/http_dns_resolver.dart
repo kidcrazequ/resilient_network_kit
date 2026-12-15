@@ -161,7 +161,8 @@ class HttpDnsResolver {
   ) async {
     final client = HttpClient()..connectionTimeout = timeout;
     try {
-      final uri = Uri.https('dns.alidns.com', '/resolve', {'name': host, 'type': recordType});
+      final uri = Uri.https(
+          'dns.alidns.com', '/resolve', {'name': host, 'type': recordType});
       final req = await client.getUrl(uri).timeout(timeout);
       req.headers.set('Accept', 'application/dns-json');
       final resp = await req.close().timeout(timeout);

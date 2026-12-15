@@ -1,3 +1,9 @@
+## 0.1.1
+
+- Fix Markdown rendering on `pub.dev` where `L0~L3` / `P0~P3` tildes were parsed as strikethrough (`L0–L3` / `P0–P3`).
+- Add Author & Maintainer section in `README.md`.
+- Format all Dart sources (`lib/`, `test/`, `example/`) with `dart format` for full `pub.dev` static-analysis score.
+
 ## 0.1.0
 
 Initial public release of `resilient_network_kit` — an offline-first, weak-network resilient networking SDK for Flutter field and edge-cloud applications.

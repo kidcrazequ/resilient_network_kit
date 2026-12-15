@@ -37,7 +37,8 @@ class FieldConflictItem {
     required this.serverFieldVersion,
   });
 
-  factory FieldConflictItem.fromJson(Map<String, dynamic> m) => FieldConflictItem(
+  factory FieldConflictItem.fromJson(Map<String, dynamic> m) =>
+      FieldConflictItem(
         fieldName: m['field_name'] as String,
         clientOldValue: (m['client_old_value'] ?? '').toString(),
         clientNewValue: (m['client_new_value'] ?? '').toString(),
@@ -59,7 +60,8 @@ class ConflictReviewPayload {
     required this.conflicts,
   });
 
-  factory ConflictReviewPayload.fromJson(Map<String, dynamic> m) => ConflictReviewPayload(
+  factory ConflictReviewPayload.fromJson(Map<String, dynamic> m) =>
+      ConflictReviewPayload(
         inspectionId: m['inspection_id'] as String,
         serverVersion: (m['server_version'] as num).toInt(),
         serverFields: (m['server_fields'] as Map<String, dynamic>)
@@ -86,7 +88,8 @@ class FieldPatchConflictResolver {
       final oldVal = serverBaseline[key] ?? '';
       final newVal = localEdited[key] ?? '';
       if (oldVal != newVal) {
-        changes.add(FieldChange(fieldName: key, oldValue: oldVal, newValue: newVal));
+        changes.add(
+            FieldChange(fieldName: key, oldValue: oldVal, newValue: newVal));
       }
     }
     return changes;
@@ -94,7 +97,8 @@ class FieldPatchConflictResolver {
 
   /// 应用运维人员的逐字段合并选择，基于真正三方合并（serverBaseline + localFields + conflict.serverFields）
   /// 生成无冲突的新基线与最终提交 Patch，绝不将本地未修改的旧字段误覆盖远端更新。
-  ({Map<String, String> mergedFields, List<FieldChange> resolvedChanges}) applyManualChoices({
+  ({Map<String, String> mergedFields, List<FieldChange> resolvedChanges})
+      applyManualChoices({
     required ConflictReviewPayload conflict,
     required Map<String, String> serverBaseline,
     required Map<String, String> localFields,

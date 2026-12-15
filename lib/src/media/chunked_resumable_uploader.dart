@@ -67,8 +67,8 @@ class ChunkedResumableUploader {
     return switch (tier) {
       NetworkTier.l0Offline => 64 * 1024,
       NetworkTier.l1ExtremeWeak => 64 * 1024,
-      NetworkTier.l2Weak => 64 * 1024,      // 64KB 提高弱网单片到达率
-      NetworkTier.l3Good => 512 * 1024,     // 512KB 充分利用良好带宽
+      NetworkTier.l2Weak => 64 * 1024, // 64KB 提高弱网单片到达率
+      NetworkTier.l3Good => 512 * 1024, // 512KB 充分利用良好带宽
     };
   }
 
@@ -166,19 +166,24 @@ class ChunkedResumableUploader {
     required int totalBytes,
     required String sha256Hex,
     required String? thumbPath,
-    required void Function(double progress, int doneChunks, int totalChunks)? onProgress,
+    required void Function(double progress, int doneChunks, int totalChunks)?
+        onProgress,
   }) async {
-    final record = existingTransferId != null ? await _db.getMediaTransfer(existingTransferId) : null;
-    if (record != null && record.sha256.isNotEmpty && record.sha256 != sha256Hex) {
+    final record = existingTransferId != null
+        ? await _db.getMediaTransfer(existingTransferId)
+        : null;
+    if (record != null &&
+        record.sha256.isNotEmpty &&
+        record.sha256 != sha256Hex) {
       throw StateError(
         'Media integrity mismatch for transfer $transferId: expected ${record.sha256}, found $sha256Hex',
       );
     }
     final shared = await sharedUpload;
-    final desiredChunkSize =
-        record?.chunkSize ?? selectDynamicChunkSize(_qualityEngine.current.tier);
-    final totalChunks =
-        record?.totalChunks ?? max(1, (totalBytes + desiredChunkSize - 1) ~/ desiredChunkSize);
+    final desiredChunkSize = record?.chunkSize ??
+        selectDynamicChunkSize(_qualityEngine.current.tier);
+    final totalChunks = record?.totalChunks ??
+        max(1, (totalBytes + desiredChunkSize - 1) ~/ desiredChunkSize);
     final ownerId = record?.ownerId.isNotEmpty == true
         ? record!.ownerId
         : (_db.activeOwnerId ?? '');
@@ -215,11 +220,16 @@ class ChunkedResumableUploader {
     required String sha256Hex,
     required String? thumbPath,
     required String contentType,
-    required void Function(double progress, int doneChunks, int totalChunks)? onProgress,
+    required void Function(double progress, int doneChunks, int totalChunks)?
+        onProgress,
     required CancelToken? cancelToken,
   }) async {
-    var record = existingTransferId != null ? await _db.getMediaTransfer(existingTransferId) : null;
-    if (record != null && record.sha256.isNotEmpty && record.sha256 != sha256Hex) {
+    var record = existingTransferId != null
+        ? await _db.getMediaTransfer(existingTransferId)
+        : null;
+    if (record != null &&
+        record.sha256.isNotEmpty &&
+        record.sha256 != sha256Hex) {
       // 磁盘文件内容已被意外篡改或覆盖，立即拒绝续传，绝不上传错误照片
       await _db.upsertMediaTransfer(MediaTransferEntity(
         transferId: record.transferId,
@@ -241,9 +251,10 @@ class ChunkedResumableUploader {
       );
     }
 
-    final desiredChunkSize =
-        record?.chunkSize ?? selectDynamicChunkSize(_qualityEngine.current.tier);
-    final estimatedChunks = max(1, (totalBytes + desiredChunkSize - 1) ~/ desiredChunkSize);
+    final desiredChunkSize = record?.chunkSize ??
+        selectDynamicChunkSize(_qualityEngine.current.tier);
+    final estimatedChunks =
+        max(1, (totalBytes + desiredChunkSize - 1) ~/ desiredChunkSize);
     final ownerId = record?.ownerId.isNotEmpty == true
         ? record!.ownerId
         : (_db.activeOwnerId ?? '');
@@ -321,9 +332,10 @@ class ChunkedResumableUploader {
     final uploadId = initData['upload_id'] as String;
     final chunkSize = (initData['chunk_size'] as num).toInt();
     final totalChunks = (initData['total_chunks'] as num).toInt();
-    final serverDone = ((initData['uploaded_chunks'] as List<dynamic>?) ?? const [])
-        .map((e) => (e as num).toInt())
-        .toSet();
+    final serverDone =
+        ((initData['uploaded_chunks'] as List<dynamic>?) ?? const [])
+            .map((e) => (e as num).toInt())
+            .toSet();
     // 以服务端针对当前 uploadId 返回的权威已落盘片号为准；
     // 若服务端新建了 uploadId（旧会话已过期或丢失），绝不能继承旧本地记录中的片号。
     final doneChunks = <int>{...serverDone};
@@ -391,7 +403,8 @@ class ChunkedResumableUploader {
           updatedAt: DateTime.now().millisecondsSinceEpoch,
           ownerId: ownerId,
         ));
-        onProgress?.call(doneChunks.length / totalChunks, doneChunks.length, totalChunks);
+        onProgress?.call(
+            doneChunks.length / totalChunks, doneChunks.length, totalChunks);
       }
     } finally {
       await raf.close();
@@ -454,7 +467,8 @@ class ChunkedResumableUploader {
       final end = min(start + chunkSize, bytes.length);
       final partName = '${uploadId}_chunk_$idx.part';
       final partFile = File(p.join(chunkWorkDir.path, partName));
-      await partFile.writeAsBytes(Uint8List.sublistView(bytes, start, end), flush: true);
+      await partFile.writeAsBytes(Uint8List.sublistView(bytes, start, end),
+          flush: true);
 
       final enqueued = await _backgroundBridge.enqueueBackgroundChunkUpload(
         uploadUrl: '$uploadBaseUrl/v1/media/$uploadId/chunk/$idx',
@@ -494,7 +508,8 @@ class ChunkedResumableUploader {
       final f = File(item.localPath);
       if (!f.existsSync()) continue;
       try {
-        await uploadFile(f, existingTransferId: item.transferId, thumbPath: item.thumbPath);
+        await uploadFile(f,
+            existingTransferId: item.transferId, thumbPath: item.thumbPath);
         completed++;
       } catch (_) {
         // 保留当前已传分片进度，等下次网络窗口续传

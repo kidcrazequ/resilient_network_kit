@@ -87,8 +87,10 @@ void main() {
       final root = await Directory.systemTemp.createTemp('sdk-media-t07-');
       addTearDown(() => root.delete(recursive: true));
       final cache = await Directory('${root.path}/cache').create();
-      final f1 = await File('${root.path}/a/IMG_0001.jpg').create(recursive: true);
-      final f2 = await File('${root.path}/b/IMG_0001.jpg').create(recursive: true);
+      final f1 =
+          await File('${root.path}/a/IMG_0001.jpg').create(recursive: true);
+      final f2 =
+          await File('${root.path}/b/IMG_0001.jpg').create(recursive: true);
       await f1.writeAsBytes(utf8.encode('photo-one'));
       await f2.writeAsBytes(utf8.encode('photo-two'));
 
@@ -124,7 +126,8 @@ void main() {
         updatedAt: 20,
       ));
 
-      final stale = await db.applyRemoteInspectionSnapshot(const InspectionEntity(
+      final stale =
+          await db.applyRemoteInspectionSnapshot(const InspectionEntity(
         inspectionId: 'ORD-T11',
         stationId: 'WF-GANSU-01',
         turbineId: 'T1',
@@ -148,7 +151,8 @@ void main() {
         syncStatus: 'PENDING',
         updatedAt: 15,
       ));
-      final skipped = await db.applyRemoteInspectionSnapshot(const InspectionEntity(
+      final skipped =
+          await db.applyRemoteInspectionSnapshot(const InspectionEntity(
         inspectionId: 'ORD-T08',
         stationId: 'WF-GANSU-01',
         turbineId: 'T1',
@@ -209,7 +213,8 @@ void main() {
       );
       addTearDown(kit.dispose);
 
-      final resp = await kit.uploadDio.post<dynamic>('/v1/media/init', data: {});
+      final resp =
+          await kit.uploadDio.post<dynamic>('/v1/media/init', data: {});
       expect(resp.statusCode, 200);
       expect(hits.first, 'api/v1/auth/refresh');
     });
@@ -230,13 +235,16 @@ void main() {
 
       expect((await router.probeAndSelect()).mode, RouteMode.edgeLan);
       edgeHealthy = false;
-      expect((await router.recordActiveRouteFailure(threshold: 2)).mode, RouteMode.edgeLan);
-      expect((await router.recordActiveRouteFailure(threshold: 2)).mode, RouteMode.cloud);
+      expect((await router.recordActiveRouteFailure(threshold: 2)).mode,
+          RouteMode.edgeLan);
+      expect((await router.recordActiveRouteFailure(threshold: 2)).mode,
+          RouteMode.cloud);
     });
 
     test('T16：诊断遥测上报超时不得产生未捕获 Zone 异常且保留待重传记录', () async {
       final db = await FieldAppDatabase.openInMemory();
-      final quality = NetworkQualityEngine()..setManualOverride(NetworkTier.l3Good);
+      final quality = NetworkQualityEngine()
+        ..setManualOverride(NetworkTier.l3Good);
       final dio = Dio();
       dio.interceptors.add(InterceptorsWrapper(
         onRequest: (opt, h) => h.reject(DioException(
@@ -279,7 +287,8 @@ void main() {
 
     test('T18：前台上传与 resumeAllIncomplete 重叠唤醒时共享同一在途上传，每片仅发一次 PUT', () async {
       final db = await FieldAppDatabase.openInMemory();
-      final quality = NetworkQualityEngine()..setManualOverride(NetworkTier.l2Weak);
+      final quality = NetworkQualityEngine()
+        ..setManualOverride(NetworkTier.l2Weak);
       final scheduler = NetworkQoSScheduler(quality);
       var puts = 0;
       final firstPutBlocked = Completer<void>();

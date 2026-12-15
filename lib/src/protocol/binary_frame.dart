@@ -71,7 +71,8 @@ class BinaryFrame {
     final view = ByteData.sublistView(raw);
     final m = view.getUint8(0);
     if (m != magic) {
-      throw FormatException('Invalid BinaryFrame magic: 0x${m.toRadixString(16)}');
+      throw FormatException(
+          'Invalid BinaryFrame magic: 0x${m.toRadixString(16)}');
     }
     final verFlags = view.getUint8(1);
     final ver = (verFlags >> 4) & 0x0F;

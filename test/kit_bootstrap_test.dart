@@ -22,7 +22,8 @@ void main() {
         zstdDictBytes: dictBytes,
         customOutboxExecutors: {
           'custom_order': (mutation) async {
-            final payload = jsonDecode(utf8.decode(mutation.payloadBytes)) as Map<String, dynamic>;
+            final payload = jsonDecode(utf8.decode(mutation.payloadBytes))
+                as Map<String, dynamic>;
             executedOrders.add('${mutation.entityId}:${payload['action']}');
           },
         },
@@ -42,7 +43,8 @@ void main() {
       mutationId: Ulid.next(),
       entityType: 'custom_order',
       entityId: 'WO-9001',
-      payloadBytes: Uint8List.fromList(utf8.encode(jsonEncode({'action': 'close'}))),
+      payloadBytes:
+          Uint8List.fromList(utf8.encode(jsonEncode({'action': 'close'}))),
       triggerDrain: false,
     );
 

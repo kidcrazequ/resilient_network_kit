@@ -21,7 +21,8 @@ class ReconnectPolicy {
   /// 计算下一次重连延迟：random(0, min(maxDelay, baseDelay * 2^attempt))
   Duration nextDelay() {
     final expFactor = 1 << (_attempt.clamp(0, 10));
-    final capMs = min(maxDelay.inMilliseconds, baseDelay.inMilliseconds * expFactor);
+    final capMs =
+        min(maxDelay.inMilliseconds, baseDelay.inMilliseconds * expFactor);
     _attempt++;
     // 保留最低 150ms 抖动底线，避免 0ms 紧循环打满 CPU
     final jitterMs = capMs <= 150 ? capMs : 150 + _rng.nextInt(capMs - 150);

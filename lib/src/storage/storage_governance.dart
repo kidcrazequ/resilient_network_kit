@@ -35,7 +35,8 @@ class StorageGovernanceService {
     this.completedFileTtl = const Duration(days: 7),
   }) : _db = db;
 
-  Future<StorageGovernanceReport> runGovernance({Directory? mediaCacheDir}) async {
+  Future<StorageGovernanceReport> runGovernance(
+      {Directory? mediaCacheDir}) async {
     var removedFiles = 0;
     var reclaimedBytes = 0;
 
@@ -52,7 +53,8 @@ class StorageGovernanceService {
       final candidates = <({File file, int size, DateTime modified})>[];
       var totalBytes = 0;
 
-      await for (final entity in mediaCacheDir.list(recursive: true, followLinks: false)) {
+      await for (final entity
+          in mediaCacheDir.list(recursive: true, followLinks: false)) {
         if (entity is! File) continue;
         if (protectedPaths.contains(entity.path)) continue;
         final stat = await entity.stat();
@@ -67,7 +69,8 @@ class StorageGovernanceService {
           } catch (_) {}
         }
         totalBytes += stat.size;
-        candidates.add((file: entity, size: stat.size, modified: stat.modified));
+        candidates
+            .add((file: entity, size: stat.size, modified: stat.modified));
       }
 
       // 超过 LRU 容量上限时，按最久未修改顺序淘汰
@@ -86,7 +89,8 @@ class StorageGovernanceService {
     }
 
     // 2. 遥测缓冲表上限裁剪 + WAL checkpoint 收缩
-    final prunedTelemetry = await _db.pruneOldTelemetry(keepMax: maxTelemetryRows);
+    final prunedTelemetry =
+        await _db.pruneOldTelemetry(keepMax: maxTelemetryRows);
     await _db.runMaintenanceCheckpoint();
 
     return StorageGovernanceReport(

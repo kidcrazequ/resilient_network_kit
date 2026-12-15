@@ -94,7 +94,8 @@ class BootstrapSyncService {
       }
 
       // 同步工单增量：原子保护本地未结清草稿与版本单调性；若因本地草稿跳过了远端更新，则不提前推进工单游标
-      final rawInspections = (data['inspections'] as List<dynamic>?) ?? const [];
+      final rawInspections =
+          (data['inspections'] as List<dynamic>?) ?? const [];
       var maxInspVer = iSeq;
       var skippedAnyInspectionDraft = false;
       for (final raw in rawInspections) {
@@ -104,7 +105,8 @@ class BootstrapSyncService {
         if (ver > maxInspVer) maxInspVer = ver;
         final fields = (m['fields'] as Map<String, dynamic>)
             .map((k, v) => MapEntry(k, v.toString()));
-        final applyResult = await _db.applyRemoteInspectionSnapshot(InspectionEntity(
+        final applyResult =
+            await _db.applyRemoteInspectionSnapshot(InspectionEntity(
           inspectionId: inspId,
           stationId: m['station_id'] as String,
           turbineId: m['turbine_id'] as String,
@@ -126,7 +128,8 @@ class BootstrapSyncService {
         await _db.upsertCursor(scopeKey: inspectionScope, lastSeq: nextInspSeq);
       }
 
-      final convMap = (data['conversations'] as Map<String, dynamic>?) ?? const {};
+      final convMap =
+          (data['conversations'] as Map<String, dynamic>?) ?? const {};
       for (final entry in convMap.entries) {
         final cid = entry.key;
         final page = entry.value as Map<String, dynamic>;

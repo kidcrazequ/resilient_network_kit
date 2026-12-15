@@ -14,7 +14,8 @@ class TelemetryCollector {
   final FieldAppDatabase _db;
   final String deviceId;
 
-  late final BatchCoalescer<({String id, Map<String, dynamic> payload})> _coalescer;
+  late final BatchCoalescer<({String id, Map<String, dynamic> payload})>
+      _coalescer;
   Timer? _autoFlushTimer;
 
   TelemetryCollector({
@@ -84,12 +85,15 @@ class TelemetryCollector {
     _autoFlushTimer = Timer.periodic(interval, (_) {
       if (qualityEngine.current.tier == NetworkTier.l3Good) {
         unawaited(
-          scheduler.enqueue<int>(
-            priority: RequestPriority.p3Background,
-            dedupKey: 'telemetry_flush',
-            failFastWhenBlocked: true,
-            execute: () => flushIfGoodNetwork(dio: dio, qualityEngine: qualityEngine),
-          ).catchError((_) => 0),
+          scheduler
+              .enqueue<int>(
+                priority: RequestPriority.p3Background,
+                dedupKey: 'telemetry_flush',
+                failFastWhenBlocked: true,
+                execute: () =>
+                    flushIfGoodNetwork(dio: dio, qualityEngine: qualityEngine),
+              )
+              .catchError((_) => 0),
         );
       }
     });

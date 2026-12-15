@@ -31,12 +31,14 @@ class HappyEyeballsConnector {
 
     final dnsBudget = remaining();
     if (dnsBudget == Duration.zero) {
-      throw TimeoutException('Connect deadline exceeded before DNS for $host:$port', timeout);
+      throw TimeoutException(
+          'Connect deadline exceeded before DNS for $host:$port', timeout);
     }
     final ips = await _dnsResolver.resolve(host, timeout: dnsBudget);
     final connectBudget = remaining();
     if (connectBudget == Duration.zero) {
-      throw TimeoutException('Connect deadline exceeded after DNS for $host:$port', timeout);
+      throw TimeoutException(
+          'Connect deadline exceeded after DNS for $host:$port', timeout);
     }
     if (ips.isEmpty) {
       return Socket.connect(host, port, timeout: connectBudget);
@@ -70,7 +72,8 @@ class HappyEyeballsConnector {
         if (finished >= ordered.length && !winner.isCompleted) {
           cancelPendingTimers();
           winner.completeError(
-            TimeoutException('HappyEyeballs timed out for $host:$port', timeout),
+            TimeoutException(
+                'HappyEyeballs timed out for $host:$port', timeout),
           );
         }
         return;
@@ -82,7 +85,8 @@ class HappyEyeballsConnector {
             winner.complete(socket);
             final addr = InternetAddress.tryParse(ip);
             if (addr != null) {
-              final family = addr.type == InternetAddressType.IPv6 ? 'ipv6' : 'ipv4';
+              final family =
+                  addr.type == InternetAddressType.IPv6 ? 'ipv6' : 'ipv4';
               unawaited(_dnsResolver.recordPreferredFamily(host, family));
             }
           } else {
@@ -95,7 +99,8 @@ class HappyEyeballsConnector {
           if (finished >= ordered.length && !winner.isCompleted) {
             cancelPendingTimers();
             winner.completeError(
-              SocketException('HappyEyeballs failed for $host:$port (${errors.last})'),
+              SocketException(
+                  'HappyEyeballs failed for $host:$port (${errors.last})'),
             );
           }
         },
@@ -119,7 +124,8 @@ class HappyEyeballsConnector {
     }
   }
 
-  static List<String> _interleaveByFamily(List<String> ips, String preferredFamily) {
+  static List<String> _interleaveByFamily(
+      List<String> ips, String preferredFamily) {
     final v4 = <String>[];
     final v6 = <String>[];
     for (final ip in ips) {
@@ -137,7 +143,8 @@ class HappyEyeballsConnector {
     final secondary = preferredFamily == 'ipv6' ? v4 : v6;
 
     final result = <String>[];
-    final maxLen = primary.length > secondary.length ? primary.length : secondary.length;
+    final maxLen =
+        primary.length > secondary.length ? primary.length : secondary.length;
     for (var i = 0; i < maxLen; i++) {
       if (i < primary.length) result.add(primary[i]);
       if (i < secondary.length) result.add(secondary[i]);

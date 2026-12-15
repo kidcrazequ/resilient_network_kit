@@ -37,7 +37,8 @@ class PreparedMediaAsset {
 class MediaPipeline {
   final ComputeIsolatePool _isolatePool;
 
-  const MediaPipeline({ComputeIsolatePool isolatePool = const ComputeIsolatePool()})
+  const MediaPipeline(
+      {ComputeIsolatePool isolatePool = const ComputeIsolatePool()})
       : _isolatePool = isolatePool;
 
   Future<PreparedMediaAsset> prepareImageForFieldUpload(
@@ -64,7 +65,9 @@ class MediaPipeline {
         quality: 35,
         format: CompressFormat.webp,
       );
-      thumbBytes = thumbOut != null ? Uint8List.fromList(thumbOut) : await sourceFile.readAsBytes();
+      thumbBytes = thumbOut != null
+          ? Uint8List.fromList(thumbOut)
+          : await sourceFile.readAsBytes();
       await File(thumbPath).writeAsBytes(thumbBytes, flush: true);
 
       if (keepOriginalResolution) {
@@ -78,13 +81,17 @@ class MediaPipeline {
           quality: 75,
           format: CompressFormat.webp,
         );
-        uploadBytes = bizOut != null ? Uint8List.fromList(bizOut) : await sourceFile.readAsBytes();
+        uploadBytes = bizOut != null
+            ? Uint8List.fromList(bizOut)
+            : await sourceFile.readAsBytes();
         await File(businessPath).writeAsBytes(uploadBytes, flush: true);
       }
     } catch (_) {
       // 桌面测试或无原生插件环境降级直接读取原文件
       final fallback = await sourceFile.readAsBytes();
-      thumbBytes = fallback.length > 4096 ? Uint8List.sublistView(fallback, 0, 4096) : fallback;
+      thumbBytes = fallback.length > 4096
+          ? Uint8List.sublistView(fallback, 0, 4096)
+          : fallback;
       uploadBytes = fallback;
       await File(thumbPath).writeAsBytes(thumbBytes, flush: true);
       await File(businessPath).writeAsBytes(uploadBytes, flush: true);

@@ -18,12 +18,19 @@ void main() {
       expect(opt.shouldAutoDownloadImage(NetworkTier.l2Weak), isTrue);
 
       // 用户显式点原图时不裁剪
-      expect(opt.optimizeUrl(raw, NetworkTier.l1ExtremeWeak, userRequestedFullHd: true), raw);
+      expect(
+          opt.optimizeUrl(raw, NetworkTier.l1ExtremeWeak,
+              userRequestedFullHd: true),
+          raw);
     });
 
     test('动态分片大小在弱网自动缩至 64KB，正常网络扩至 512KB', () {
-      expect(ChunkedResumableUploader.selectDynamicChunkSize(NetworkTier.l2Weak), 64 * 1024);
-      expect(ChunkedResumableUploader.selectDynamicChunkSize(NetworkTier.l3Good), 512 * 1024);
+      expect(
+          ChunkedResumableUploader.selectDynamicChunkSize(NetworkTier.l2Weak),
+          64 * 1024);
+      expect(
+          ChunkedResumableUploader.selectDynamicChunkSize(NetworkTier.l3Good),
+          512 * 1024);
     });
 
     test('EdgeCloudRouter 场站局域网边缘可达时优先走 edge_lan，失联自动回落 cloud', () async {

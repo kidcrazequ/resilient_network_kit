@@ -108,7 +108,8 @@ class _ExampleHomePageState extends State<ExampleHomePage> {
       entityType: 'work_order',
       entityId: id,
       payloadBytes: Uint8List.fromList(
-        utf8.encode(jsonEncode({'action': 'inspect', 'station': kit.stationId})),
+        utf8.encode(
+            jsonEncode({'action': 'inspect', 'station': kit.stationId})),
       ),
       triggerDrain: false,
     );
@@ -185,7 +186,8 @@ class _ExampleHomePageState extends State<ExampleHomePage> {
                   const SizedBox(height: 4),
                   Text(
                     'Pending Outbox Mutations: $_pendingCount',
-                    style: const TextStyle(color: Color(0xFF455A64), fontSize: 13),
+                    style:
+                        const TextStyle(color: Color(0xFF455A64), fontSize: 13),
                   ),
                 ],
               ),
@@ -234,7 +236,8 @@ class _ExampleHomePageState extends State<ExampleHomePage> {
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Text(
                     _logs[index],
-                    style: const TextStyle(color: Color(0xFF37474F), fontSize: 12),
+                    style:
+                        const TextStyle(color: Color(0xFF37474F), fontSize: 12),
                   ),
                 ),
               ),

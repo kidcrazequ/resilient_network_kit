@@ -68,7 +68,8 @@ void main() {
 
     test('ZstdDictCodec 压缩并完整还原场站小包（原生 Zstd 或自动降级 Gzip）', () {
       final dictFile = File('assets/dicts/field_v1.dict');
-      final dictBytes = dictFile.existsSync() ? dictFile.readAsBytesSync() : null;
+      final dictBytes =
+          dictFile.existsSync() ? dictFile.readAsBytesSync() : null;
       final codec = ZstdDictCodec(dictId: 'v1', dictBytes: dictBytes);
 
       final raw = Uint8List.fromList(utf8.encode(jsonEncode({
@@ -89,12 +90,15 @@ void main() {
       expect(restored, raw);
     });
 
-    test('ZstdDictCodec 兼容 NSURLSession/Cronet 透明解压后保留 Content-Encoding 头的场景', () {
+    test('ZstdDictCodec 兼容 NSURLSession/Cronet 透明解压后保留 Content-Encoding 头的场景',
+        () {
       final codec = ZstdDictCodec();
-      final plainJson = Uint8List.fromList(utf8.encode('{"user_id":"op_admin","ok":true}'));
+      final plainJson =
+          Uint8List.fromList(utf8.encode('{"user_id":"op_admin","ok":true}'));
       final outGzip = codec.decompress(plainJson, contentEncoding: 'gzip');
       expect(outGzip, plainJson);
-      final outZstd = codec.decompress(plainJson, contentEncoding: 'zstd', responseDictId: 'v1');
+      final outZstd = codec.decompress(plainJson,
+          contentEncoding: 'zstd', responseDictId: 'v1');
       expect(outZstd, plainJson);
     });
   });

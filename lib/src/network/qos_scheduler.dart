@@ -4,9 +4,9 @@ import 'package:dio/dio.dart';
 import 'network_quality_engine.dart';
 
 enum RequestPriority {
-  p0Realtime(0),   // 文字消息、紧急指令、心跳、Token 续期
+  p0Realtime(0), // 文字消息、紧急指令、心跳、Token 续期
   p1Foreground(1), // 当前可见页面首屏数据
-  p2Media(2),      // 图片/语音/视频分片上传下载
+  p2Media(2), // 图片/语音/视频分片上传下载
   p3Background(3); // 埋点、日志、离线包静默更新
 
   const RequestPriority(this.level);
@@ -84,9 +84,8 @@ class NetworkQoSScheduler {
   bool isAllowedInCurrentTier(RequestPriority priority) {
     return switch (currentTier) {
       NetworkTier.l0Offline => false,
-      NetworkTier.l1ExtremeWeak =>
-        priority == RequestPriority.p0Realtime ||
-            priority == RequestPriority.p1Foreground,
+      NetworkTier.l1ExtremeWeak => priority == RequestPriority.p0Realtime ||
+          priority == RequestPriority.p1Foreground,
       NetworkTier.l2Weak => priority != RequestPriority.p3Background,
       NetworkTier.l3Good => true,
     };
@@ -122,7 +121,8 @@ class NetworkQoSScheduler {
 
     if (failFastWhenBlocked && !isAllowedInCurrentTier(priority)) {
       return Future<T>.error(
-        StateError('Blocked by QoS tier ${currentTier.code} for priority ${priority.name}'),
+        StateError(
+            'Blocked by QoS tier ${currentTier.code} for priority ${priority.name}'),
       );
     }
 
@@ -135,7 +135,8 @@ class NetworkQoSScheduler {
 
     if (cancelToken != null) {
       cancelToken.whenCancel.then((err) {
-        if (dedupKey != null && identical(_inFlightByKey[dedupKey], task.completer.future)) {
+        if (dedupKey != null &&
+            identical(_inFlightByKey[dedupKey], task.completer.future)) {
           _inFlightByKey.remove(dedupKey);
         }
         if (!task.completer.isCompleted) {

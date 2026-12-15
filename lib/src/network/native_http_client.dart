@@ -51,7 +51,9 @@ class NativeHttpClientFactory {
     // 独立上传域（uploadBaseUrl）不承载 /v1/auth/refresh，必须定向至核心 API 域 authBaseUrl
     if (authManager != null) {
       final effectiveAuthBaseUrl =
-          (authBaseUrl != null && authBaseUrl.isNotEmpty) ? authBaseUrl : baseUrl;
+          (authBaseUrl != null && authBaseUrl.isNotEmpty)
+              ? authBaseUrl
+              : baseUrl;
       final refreshDio = Dio(BaseOptions(
         baseUrl: effectiveAuthBaseUrl,
         connectTimeout: const Duration(seconds: 6),
@@ -110,7 +112,8 @@ class NativeHttpClientFactory {
           ..waitsForConnectivity = false
           ..allowsExpensiveNetworkAccess = true
           ..allowsConstrainedNetworkAccess = true;
-        dio.httpClientAdapter = NativeAdapter(createCupertinoConfiguration: () => config);
+        dio.httpClientAdapter =
+            NativeAdapter(createCupertinoConfiguration: () => config);
       }
     } catch (_) {
       // 单元测试或无原生通道环境自动保留 Dio 默认适配器
@@ -156,7 +159,8 @@ class _DynamicTimeoutAndZstdInterceptor extends Interceptor {
         rawBytes = options.data as Uint8List;
       } else if (options.data is Map || options.data is List) {
         rawBytes = Uint8List.fromList(utf8.encode(jsonEncode(options.data)));
-        options.headers.putIfAbsent('Content-Type', () => 'application/json; charset=utf-8');
+        options.headers.putIfAbsent(
+            'Content-Type', () => 'application/json; charset=utf-8');
       } else if (options.data is String) {
         rawBytes = Uint8List.fromList(utf8.encode(options.data as String));
       }
@@ -180,7 +184,8 @@ class _DynamicTimeoutAndZstdInterceptor extends Interceptor {
   }
 
   @override
-  void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
+  void onResponse(
+      Response<dynamic> response, ResponseInterceptorHandler handler) {
     _decodeResponsePayload(response);
     handler.next(response);
   }
@@ -198,14 +203,17 @@ class _DynamicTimeoutAndZstdInterceptor extends Interceptor {
   void _decodeResponsePayload(Response<dynamic> response) {
     final raw = response.data;
     if (raw is Uint8List || raw is List<int>) {
-      final bytes = raw is Uint8List ? raw : Uint8List.fromList(raw as List<int>);
+      final bytes =
+          raw is Uint8List ? raw : Uint8List.fromList(raw as List<int>);
       final enc = response.headers.value('content-encoding');
       final dictId = response.headers.value('x-dict-id');
       final decodedBytes = (enc != null && enc.isNotEmpty)
-          ? zstdCodec.decompress(bytes, contentEncoding: enc, responseDictId: dictId)
+          ? zstdCodec.decompress(bytes,
+              contentEncoding: enc, responseDictId: dictId)
           : bytes;
 
-      final ctype = (response.headers.value('content-type') ?? '').toLowerCase();
+      final ctype =
+          (response.headers.value('content-type') ?? '').toLowerCase();
       if (ctype.contains('application/json') && decodedBytes.isNotEmpty) {
         response.data = jsonDecode(utf8.decode(decodedBytes));
       } else {
@@ -233,10 +241,12 @@ class _TelemetryAndQualityInterceptor extends Interceptor {
   }
 
   @override
-  void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
+  void onResponse(
+      Response<dynamic> response, ResponseInterceptorHandler handler) {
     final startMs = (response.requestOptions.extra['_startMs'] as int?) ??
         DateTime.now().millisecondsSinceEpoch;
-    final elapsedMs = (DateTime.now().millisecondsSinceEpoch - startMs).clamp(1, 600000);
+    final elapsedMs =
+        (DateTime.now().millisecondsSinceEpoch - startMs).clamp(1, 600000);
     final uploadBytes = response.requestOptions.extra['_uploadBytes'] as int?;
 
     qualityEngine.recordSample(
@@ -272,21 +282,26 @@ class _TelemetryAndQualityInterceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final startMs = (err.requestOptions.extra['_startMs'] as int?) ??
         DateTime.now().millisecondsSinceEpoch;
-    final elapsedMs = (DateTime.now().millisecondsSinceEpoch - startMs).clamp(1, 600000);
+    final elapsedMs =
+        (DateTime.now().millisecondsSinceEpoch - startMs).clamp(1, 600000);
 
     // 区分“真实传输层不可达/超时”与“服务端 429 限流 / 5xx 错误”：
     // 收到 429 或 5xx 说明链路本身可达，绝不能据此把整台设备误判为 L0 离线。
     final status = err.response?.statusCode;
     final isCancelled = err.type == DioExceptionType.cancel;
-    final isTransportFailure = !isCancelled && (status == null || status == 408);
+    final isTransportFailure =
+        !isCancelled && (status == null || status == 408);
     final shouldRecordTelemetry = !isCancelled &&
-        (isTransportFailure || status == 429 || (status != null && status >= 500));
+        (isTransportFailure ||
+            status == 429 ||
+            (status != null && status >= 500));
 
     if (isTransportFailure) {
       qualityEngine.recordSample(success: false, rttMs: elapsedMs.toDouble());
     }
     if (shouldRecordTelemetry) {
-      final errProtocol = err.response?.headers.value('x-protocol') ?? 'unknown';
+      final errProtocol =
+          err.response?.headers.value('x-protocol') ?? 'unknown';
       unawaited(telemetry.record(
         stationId: stationId,
         endpoint: err.requestOptions.path,
@@ -318,7 +333,8 @@ class _AuthRefreshInterceptor extends Interceptor {
   });
 
   @override
-  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  Future<void> onRequest(
+      RequestOptions options, RequestInterceptorHandler handler) async {
     if (!options.path.contains('/v1/auth/')) {
       final token = await authManager.getValidAccessToken(
         authDio: refreshDio,
@@ -332,10 +348,13 @@ class _AuthRefreshInterceptor extends Interceptor {
   }
 
   @override
-  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(
+      DioException err, ErrorInterceptorHandler handler) async {
     final status = err.response?.statusCode;
     final alreadyRetried = err.requestOptions.extra['_authRetried'] == true;
-    if (status == 401 && !alreadyRetried && !err.requestOptions.path.contains('/v1/auth/')) {
+    if (status == 401 &&
+        !alreadyRetried &&
+        !err.requestOptions.path.contains('/v1/auth/')) {
       final refreshed = await authManager.refreshTokenSingleFlight(
         authDio: refreshDio,
         baseUrl: baseUrl,

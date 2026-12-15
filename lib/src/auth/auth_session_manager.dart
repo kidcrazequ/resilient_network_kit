@@ -120,9 +120,10 @@ class AuthSession {
   factory AuthSession.fromJson(Map<String, dynamic> m) => AuthSession(
         userId: m['user_id'] as String,
         displayName: (m['display_name'] ?? m['user_id']).toString(),
-        allowedStationIds: ((m['allowed_station_ids'] as List<dynamic>?) ?? const [])
-            .map((e) => e.toString())
-            .toList(),
+        allowedStationIds:
+            ((m['allowed_station_ids'] as List<dynamic>?) ?? const [])
+                .map((e) => e.toString())
+                .toList(),
         accessToken: m['access_token'] as String,
         refreshToken: m['refresh_token'] as String,
         accessExpiresAtMs: (m['access_expires_at_ms'] as num).toInt(),
@@ -131,7 +132,8 @@ class AuthSession {
 }
 
 typedef TokenRefresher = Future<AuthSession> Function(String refreshToken);
-typedef LoginInvoker = Future<AuthSession> Function(String username, String password);
+typedef LoginInvoker = Future<AuthSession> Function(
+    String username, String password);
 
 /// 生产级认证会话与密钥管理器
 ///
@@ -149,7 +151,8 @@ class AuthSessionManager {
   final TokenRefresher? _tokenRefresher;
   final LoginInvoker? _loginInvoker;
 
-  final StreamController<AuthSession?> _controller = StreamController<AuthSession?>.broadcast();
+  final StreamController<AuthSession?> _controller =
+      StreamController<AuthSession?>.broadcast();
   AuthSession? _session;
   int _sessionEpoch = 0;
   Future<AuthSession?>? _inFlightRefresh;
@@ -165,7 +168,8 @@ class AuthSessionManager {
 
   AuthSession? get currentSession => _session;
   Stream<AuthSession?> get stream => _controller.stream;
-  bool get isAuthenticated => _session != null && _session!.isWithinOfflineGrace;
+  bool get isAuthenticated =>
+      _session != null && _session!.isWithinOfflineGrace;
 
   String get currentUserId => _session?.userId ?? 'anonymous';
 
@@ -246,7 +250,8 @@ class AuthSessionManager {
   void assertStationAuthorized(String stationId) {
     final s = _session;
     if (s == null || !s.canAccessStation(stationId)) {
-      throw StateError('RBAC denied: operator ${s?.userId ?? "none"} cannot access $stationId');
+      throw StateError(
+          'RBAC denied: operator ${s?.userId ?? "none"} cannot access $stationId');
     }
   }
 
@@ -264,7 +269,8 @@ class AuthSessionManager {
     }
     final startEpoch = _sessionEpoch;
     final startUserId = s.userId;
-    final refreshed = await refreshTokenSingleFlight(authDio: authDio, baseUrl: baseUrl);
+    final refreshed =
+        await refreshTokenSingleFlight(authDio: authDio, baseUrl: baseUrl);
     if (_sessionEpoch != startEpoch ||
         _session == null ||
         _session!.userId != startUserId) {
@@ -316,7 +322,8 @@ class AuthSessionManager {
         _session = next;
         final encoded = jsonEncode(next.toJson());
         await _enqueuePersist(() async {
-          if (_sessionEpoch == startEpoch && _session?.userId == expectedUserId) {
+          if (_sessionEpoch == startEpoch &&
+              _session?.userId == expectedUserId) {
             await _store.write(_kSessionKey, encoded);
           }
         });

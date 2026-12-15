@@ -38,7 +38,8 @@ class WebSocketBinaryTransport implements MessageSocketTransport {
   final AccessTokenProvider? tokenProvider;
 
   WebSocketChannel? _channel;
-  final StreamController<Uint8List> _controller = StreamController<Uint8List>.broadcast();
+  final StreamController<Uint8List> _controller =
+      StreamController<Uint8List>.broadcast();
   StreamSubscription<dynamic>? _sub;
   bool _connected = false;
 
@@ -89,9 +90,12 @@ class WebSocketBinaryTransport implements MessageSocketTransport {
   }
 
   /// 使用 HttpDNS + HappyEyeballs v2 作为自定义 connectionFactory，交由 dart:io WebSocket 完成标准 RFC 6455 握手
-  Future<WebSocket> _connectWithHappyEyeballs(Map<String, dynamic> extraHeaders) async {
-    final customClient = HttpClient()..connectionTimeout = const Duration(seconds: 8);
-    customClient.connectionFactory = (Uri targetUri, String? proxyHost, int? proxyPort) async {
+  Future<WebSocket> _connectWithHappyEyeballs(
+      Map<String, dynamic> extraHeaders) async {
+    final customClient = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 8);
+    customClient.connectionFactory =
+        (Uri targetUri, String? proxyHost, int? proxyPort) async {
       final isTls = targetUri.scheme == 'https' || targetUri.scheme == 'wss';
       final port = targetUri.hasPort ? targetUri.port : (isTls ? 443 : 80);
       var cancelled = false;
@@ -145,9 +149,11 @@ class WebSocketBinaryTransport implements MessageSocketTransport {
   }
 }
 
-typedef HttpFallbackSender = Future<SendMessageAckProto> Function(SendMessageProto req);
-typedef SeqSyncFetcher = Future<({List<MessageEntity> items, int nextSeq, bool hasMore})>
-    Function(String convId, int fromSeq, int limit);
+typedef HttpFallbackSender = Future<SendMessageAckProto> Function(
+    SendMessageProto req);
+typedef SeqSyncFetcher
+    = Future<({List<MessageEntity> items, int nextSeq, bool hasMore})> Function(
+        String convId, int fromSeq, int limit);
 
 /// 高可靠弱网双通道消息引擎
 ///
@@ -176,7 +182,8 @@ class ResilientMessageEngine {
   final Set<String> _watchedConvs = {};
 
   Set<String> get watchedConversations => Set.unmodifiable(_watchedConvs);
-  bool isDeliveryInFlight(String clientMsgId) => _inFlightDeliveries.containsKey(clientMsgId);
+  bool isDeliveryInFlight(String clientMsgId) =>
+      _inFlightDeliveries.containsKey(clientMsgId);
 
   StreamSubscription<Uint8List>? _frameSub;
   Timer? _reconnectTimer;
@@ -238,7 +245,8 @@ class ResilientMessageEngine {
   }
 
   /// 基于 Dio 构建默认 HTTP/3 应急通道与 Seq 同步拉取器
-  static ({HttpFallbackSender fallbackSender, SeqSyncFetcher syncFetcher}) buildDioAdapters(
+  static ({HttpFallbackSender fallbackSender, SeqSyncFetcher syncFetcher})
+      buildDioAdapters(
     Dio dio,
     EdgeCloudRouter router,
   ) {
@@ -330,7 +338,8 @@ class ResilientMessageEngine {
       final token = _tokenProvider != null ? await _tokenProvider() : null;
       final authFrame = BinaryFrame(
         type: FrameType.auth,
-        payload: Uint8List.fromList(utf8.encode(jsonEncode({'token': token ?? ''}))),
+        payload:
+            Uint8List.fromList(utf8.encode(jsonEncode({'token': token ?? ''}))),
       );
       await _transport.send(authFrame.encode());
       heartbeat.start(networkKey: networkKey);
@@ -345,7 +354,8 @@ class ResilientMessageEngine {
   }
 
   /// 系统切网或 App 切回前台时调用：立即清零退避计数并瞬时探活/重连
-  Future<void> onNetworkOrLifecycleWakeup({String networkKey = 'default'}) async {
+  Future<void> onNetworkOrLifecycleWakeup(
+      {String networkKey = 'default'}) async {
     if (_disposed) return;
     reconnectPolicy.reset();
     _reconnectTimer?.cancel();
@@ -398,7 +408,9 @@ class ResilientMessageEngine {
       entityId: clientMsgId,
       priority: RequestPriority.p0Realtime.level,
       payloadBytes: proto.encode(),
-      status: _qualityEngine.current.tier == NetworkTier.l0Offline ? 'WAIT_NET' : 'PENDING',
+      status: _qualityEngine.current.tier == NetworkTier.l0Offline
+          ? 'WAIT_NET'
+          : 'PENDING',
       retryCount: 0,
       nextRetryAt: nowMs,
       createdAt: nowMs,
@@ -440,12 +452,14 @@ class ResilientMessageEngine {
     // 在独立微任务清理时捕获错误防止产生未处理二级 Future
     future.then<void>(
       (_) => _inFlightDeliveries.remove(proto.clientMsgId),
-      onError: (Object _, StackTrace __) => _inFlightDeliveries.remove(proto.clientMsgId),
+      onError: (Object _, StackTrace __) =>
+          _inFlightDeliveries.remove(proto.clientMsgId),
     );
     return future;
   }
 
-  Future<SendMessageAckProto> _deliverMessageInternal(SendMessageProto proto) async {
+  Future<SendMessageAckProto> _deliverMessageInternal(
+      SendMessageProto proto) async {
     await _db.tryClaimOutboxInFlight(proto.clientMsgId);
     await _db.updateMessageState(proto.clientMsgId, MessageSendState.sending);
 
@@ -505,7 +519,8 @@ class ResilientMessageEngine {
         // 自己发出消息拿到的 seq 出现跳跃，说明期间有其他人发了消息，立刻补洞！
         unawaited(syncConversationGaps(ack.convId));
       } else if (ack.seq == lastSeq + 1) {
-        await _db.upsertCursor(scopeKey: 'conv:${ack.convId}', lastSeq: ack.seq);
+        await _db.upsertCursor(
+            scopeKey: 'conv:${ack.convId}', lastSeq: ack.seq);
       }
     }
   }
@@ -605,7 +620,8 @@ class ResilientMessageEngine {
 
     if (incomingSeq == localSeq + 1) {
       // 严格连续：直接落库并推进水位，零额外 RTT
-      await _db.upsertSyncedMessages([msg], convId: msg.convId, nextSeq: incomingSeq);
+      await _db.upsertSyncedMessages([msg],
+          convId: msg.convId, nextSeq: incomingSeq);
     } else {
       // 出现空洞（如本地 102，收到 105）：暂不推进水位到 105，立刻触发补拉 103..105！
       await _db.upsertSyncedMessages([msg]);
@@ -629,7 +645,9 @@ class ResilientMessageEngine {
   void _scheduleReconnect({bool immediate = false}) {
     if (_disposed) return;
     _reconnectTimer?.cancel();
-    final delay = immediate ? const Duration(milliseconds: 200) : reconnectPolicy.nextDelay();
+    final delay = immediate
+        ? const Duration(milliseconds: 200)
+        : reconnectPolicy.nextDelay();
     _reconnectTimer = Timer(delay, () {
       if (!_disposed && _qualityEngine.current.tier != NetworkTier.l0Offline) {
         unawaited(connect());
