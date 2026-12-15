@@ -1,0 +1,10 @@
+# Exclude build caches, lockfiles, and repo-only CI/tooling files from pub.dev archive
+.github/
+.dart_tool/
+build/
+coverage/
+pubspec.lock
+example/.dart_tool/
+example/build/
+example/pubspec.lock
+.DS_Store

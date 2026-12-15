@@ -1,0 +1,22 @@
+# Dart / Flutter build & tooling artifacts
+.dart_tool/
+.packages
+build/
+pubspec.lock
+coverage/
+doc/api/
+
+# Example generated artifacts
+example/.dart_tool/
+example/.packages
+example/build/
+example/pubspec.lock
+
+# IDE & OS metadata
+.DS_Store
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.log
